@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B2545">
+<meta name="description" content="Canal de denúncias anônimo e seguro. Registre sua denúncia sem se identificar e acompanhe o andamento pelo protocolo.">
+<title>Canal Seguro de Denúncias</title>
+<style>
+/* ============================================================
+   1. DESIGN TOKENS
+   ============================================================ */
+:root{
+  --brand-900:#0B2545;
+  --brand-800:#13315C;
+  --brand-700:#1B4B8F;
+  --brand-600:#2563EB;
+  --brand-50:#EEF4FF;
+
+  --accent-700:#0E7C66;
+  --accent-50:#E7F5F1;
+
+  --danger-700:#B42318;
+  --danger-50:#FEF3F2;
+
+  --warn-800:#7A4B00;
+  --warn-50:#FFF8E6;
+
+  --success-800:#05603A;
+  --success-50:#ECFDF3;
+
+  --bg:#F6F8FC;
+  --surface:#FFFFFF;
+  --surface-2:#F9FAFC;
+
+  --text:#101828;
+  --text-muted:#4A5568;
+  --border:#D5DDE9;
+
+  --radius-sm:10px;
+  --radius:14px;
+  --radius-lg:20px;
+
+  --shadow-sm:0 1px 2px rgba(16,24,40,.06);
+  --shadow:0 1px 3px rgba(16,24,40,.08), 0 12px 32px -16px rgba(16,24,40,.24);
+
+  --focus:#1D4ED8;
+  --font:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ============================================================
+   2. RESET / BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--font);
+  font-size:1rem;
+  line-height:1.65;
+  color:var(--text);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0 0 .5em; line-height:1.22; letter-spacing:-.018em; color:var(--brand-900)}
+h1{font-size:clamp(1.9rem, 1.3rem + 2.4vw, 3rem); font-weight:800}
+h2{font-size:clamp(1.4rem, 1.15rem + 1.1vw, 2rem); font-weight:750}
+h3{font-size:1.125rem; font-weight:700}
+p{margin:0 0 1rem}
+ul,ol{margin:0; padding:0}
+a{color:var(--brand-700); text-underline-offset:3px}
+a:hover{color:var(--brand-900)}
+img,svg{max-width:100%}
+button{font:inherit}
+hr{border:0}
+
+:focus-visible{
+  outline:3px solid var(--focus);
+  outline-offset:2px;
+  border-radius:6px;
+}
+
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+.skip-link{
+  position:absolute; top:-100px; left:1rem; z-index:999;
+  background:var(--brand-900); color:#fff; padding:.85rem 1.25rem;
+  border-radius:0 0 var(--radius-sm) var(--radius-sm);
+  font-weight:600; text-decoration:none; transition:top .15s ease;
+}
+.skip-link:focus{top:0; color:#fff}
+
+.wrap{width:min(1140px, 100% - 2.5rem); margin-inline:auto}
+.section{padding-block:clamp(3rem, 2rem + 4vw, 5.5rem)}
+.section--tight{padding-block:clamp(2rem, 1.5rem + 2vw, 3rem)}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:.5rem;
+  font-size:.8125rem; font-weight:700; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--brand-700);
+  background:var(--brand-50); padding:.4rem .85rem; border-radius:999px;
+  margin-bottom:1rem;
+}
+.lead{font-size:1.0625rem; color:var(--text-muted); max-width:65ch}
+.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight:700; letter-spacing:.04em}
+
+/* ============================================================
+   3. BOTÕES
+   ============================================================ */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+  min-height:48px; padding:.75rem 1.4rem;
+  border-radius:999px; border:1.5px solid transparent;
+  font-size:.9688rem; font-weight:650; text-decoration:none;
+  cursor:pointer; transition:background .16s ease, border-color .16s ease,
+    color .16s ease, transform .16s ease, box-shadow .16s ease;
+  white-space:nowrap;
+}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55; cursor:not-allowed; transform:none}
+
+.btn--primary{background:var(--brand-600); color:#fff; box-shadow:var(--shadow-sm)}
+.btn--primary:hover{background:#1D4ED8; color:#fff}
+.btn--dark{background:var(--brand-900); color:#fff}
+.btn--dark:hover{background:var(--brand-800); color:#fff}
+.btn--ghost{background:transparent; color:var(--brand-800); border-color:var(--border)}
+.btn--ghost:hover{background:#fff; border-color:var(--brand-700); color:var(--brand-900)}
+.btn--light{background:rgba(255,255,255,.12); color:#fff; border-color:rgba(255,255,255,.45)}
+.btn--light:hover{background:rgba(255,255,255,.2); color:#fff}
+.btn--lg{min-height:54px; padding:.9rem 1.75rem; font-size:1.0312rem}
+.btn--sm{min-height:40px; padding:.45rem 1rem; font-size:.875rem}
+.btn--block{width:100%}
+
+.icon-btn{
+  display:inline-grid; place-items:center; width:42px; height:42px;
+  border-radius:10px; border:1px solid var(--border); background:#fff;
+  color:var(--brand-800); cursor:pointer; flex:0 0 auto;
+}
+.icon-btn:hover{background:var(--surface-2); border-color:var(--brand-700)}
+
+/* ============================================================
+   4. HEADER / NAV
+   ============================================================ */
+.site-header{
+  position:sticky; top:0; z-index:50;
+  background:rgba(255,255,255,.9);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.site-header__inner{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:1.5rem; min-height:72px;
+}
+.brand{display:inline-flex; align-items:center; gap:.7rem; text-decoration:none; color:var(--brand-900)}
+.brand__mark{
+  display:grid; place-items:center; width:40px; height:40px; flex:0 0 auto;
+  border-radius:11px; background:linear-gradient(150deg, var(--brand-800), var(--brand-600));
+  color:#fff;
+}
+.brand__name{font-weight:800; font-size:1.0625rem; letter-spacing:-.02em; line-height:1.15}
+.brand__sub{display:block; font-size:.75rem; font-weight:500; color:var(--text-muted); letter-spacing:.02em}
+
+.nav{display:flex; align-items:center; gap:.35rem}
+.nav a{
+  padding:.6rem .85rem; border-radius:8px; text-decoration:none;
+  font-size:.9375rem; font-weight:550; color:var(--text-muted);
+}
+.nav a:hover{background:var(--brand-50); color:var(--brand-800)}
+.nav__cta{margin-left:.5rem}
+
+.nav-toggle{
+  display:none; align-items:center; gap:.5rem;
+  min-height:44px; padding:.5rem .9rem; border-radius:10px;
+  border:1.5px solid var(--border); background:#fff;
+  font-weight:650; font-size:.875rem; color:var(--brand-900); cursor:pointer;
+}
+.mobile-nav{
+  position:absolute; top:100%; left:0; right:0; z-index:60;
+  background:#fff; border-bottom:1px solid var(--border);
+  box-shadow:var(--shadow); padding:.75rem 1.25rem 1.1rem;
+  display:grid; gap:.15rem;
+}
+.mobile-nav a{
+  padding:.75rem .6rem; border-radius:8px; text-decoration:none;
+  color:var(--brand-900); font-weight:600; font-size:.9375rem;
+}
+.mobile-nav a:hover{background:var(--brand-50)}
+.mobile-nav .btn{margin-top:.6rem; width:100%}
+
+@media (max-width: 900px){
+  .nav{display:none}
+  .nav-toggle{display:inline-flex}
+}
+@media (min-width: 901px){
+  .mobile-nav{display:none !important}
+}
+
+/* ============================================================
+   5. HERO / FAIXAS DE PÁGINA
+   ============================================================ */
+.hero{
+  position:relative; overflow:hidden;
+  background:linear-gradient(158deg, #0B2545 0%, #13315C 52%, #1B4B8F 100%);
+  color:#fff; padding-block:clamp(3rem, 2rem + 5vw, 6rem);
+}
+.hero::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(60% 70% at 88% 12%, rgba(37,99,235,.42), transparent 62%),
+    radial-gradient(45% 55% at 6% 92%, rgba(14,124,102,.30), transparent 65%);
+}
+.hero .wrap{position:relative; z-index:1}
+.hero__grid{display:grid; grid-template-columns:1.15fr .85fr; gap:clamp(2rem,4vw,4rem); align-items:center}
+.hero h1{color:#fff}
+.hero .lead{color:#D7E2F5; font-size:1.125rem; max-width:52ch}
+.hero__badge{
+  display:inline-flex; align-items:center; gap:.5rem;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
+  color:#fff; font-size:.8125rem; font-weight:650; letter-spacing:.04em;
+  padding:.45rem .9rem; border-radius:999px; margin-bottom:1.25rem;
+}
+.hero__actions{display:flex; flex-wrap:wrap; gap:.85rem; margin-top:1.9rem}
+.hero__note{
+  display:flex; align-items:center; gap:.5rem;
+  margin-top:1.5rem; font-size:.875rem; color:#B9C9E4;
+}
+.hero__card{
+  background:rgba(255,255,255,.97); color:var(--text);
+  border-radius:var(--radius-lg); padding:1.75rem;
+  box-shadow:0 24px 60px -24px rgba(0,0,0,.55);
+}
+.hero__card h2{font-size:1.0625rem; margin-bottom:1.1rem}
+.hero__list{list-style:none; display:grid; gap:.9rem}
+.hero__list li{display:flex; gap:.7rem; align-items:flex-start; font-size:.9375rem; color:var(--text-muted)}
+.hero__list .ico{flex:0 0 auto; color:var(--accent-700); margin-top:.18rem}
+
+@media (max-width: 900px){ .hero__grid{grid-template-columns:1fr} }
+
+/* Faixa compacta das páginas internas */
+.page-band{
+  background:linear-gradient(150deg, #0B2545 0%, #13315C 60%, #1B4B8F 100%);
+  color:#fff; padding-block:clamp(2rem, 1.5rem + 3vw, 3.5rem);
+}
+.page-band h1{color:#fff; margin-bottom:.35rem}
+.page-band .lead{color:#D7E2F5; margin:0}
+.backlink{
+  display:inline-flex; align-items:center; gap:.45rem;
+  color:#C7D7F2; text-decoration:none; font-size:.875rem; font-weight:600;
+  margin-bottom:1rem;
+}
+.backlink:hover{color:#fff; text-decoration:underline}
+
+/* ============================================================
+   6. CARDS / ETAPAS
+   ============================================================ */
+.grid-3{display:grid; gap:1.25rem; grid-template-columns:repeat(auto-fit, minmax(260px,1fr))}
+.grid-4{display:grid; gap:1.25rem; grid-template-columns:repeat(auto-fit, minmax(215px,1fr))}
+
+.card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow-sm);
+  height:100%;
+}
+.card__icon{
+  display:grid; place-items:center; width:44px; height:44px;
+  border-radius:12px; background:var(--accent-50); color:var(--accent-700);
+  margin-bottom:1rem;
+}
+.card h3{margin-bottom:.4rem; font-size:1.0312rem}
+.card p{margin:0; font-size:.9375rem; color:var(--text-muted)}
+
+.step-num{
+  display:inline-grid; place-items:center;
+  width:34px; height:34px; border-radius:50%;
+  background:var(--brand-900); color:#fff;
+  font-weight:750; font-size:.9375rem; margin-bottom:.9rem;
+}
+
+/* ============================================================
+   7. FORMULÁRIO / WIZARD
+   ============================================================ */
+.report-shell{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); box-shadow:var(--shadow);
+  overflow:hidden; max-width:840px; margin-inline:auto;
+}
+.report-banner{
+  display:flex; gap:.8rem; align-items:flex-start;
+  background:var(--accent-50); border-bottom:1px solid #CBE7DF;
+  padding:1rem 1.5rem; font-size:.9062rem; color:#0A5B4B;
+}
+.report-banner svg{flex:0 0 auto; margin-top:.15rem}
+.report-banner strong{display:block; color:#083F35}
+
+.wizard{padding:clamp(1.25rem, 1rem + 1.5vw, 2.25rem)}
+
+.wizard__head{margin-bottom:2rem}
+.steps{display:flex; gap:.35rem; list-style:none; margin-bottom:1rem; flex-wrap:wrap}
+.steps li{
+  display:flex; align-items:center; gap:.5rem;
+  font-size:.8125rem; font-weight:600; color:var(--text-muted);
+  flex:1 1 auto; min-width:0;
+}
+.steps li .dot{
+  display:grid; place-items:center; flex:0 0 auto;
+  width:26px; height:26px; border-radius:50%;
+  background:#E8EDF6; color:#5A6B85; font-size:.75rem; font-weight:750;
+  border:1.5px solid transparent; transition:.2s ease;
+}
+.steps li.is-active{color:var(--brand-800)}
+.steps li.is-active .dot{background:var(--brand-600); color:#fff}
+.steps li.is-done .dot{background:var(--accent-50); color:var(--accent-700); border-color:#B9DFD5}
+.steps li .lbl{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+@media (max-width: 720px){ .steps li .lbl{display:none} }
+
+.progress{height:6px; border-radius:999px; background:#E8EDF6; overflow:hidden}
+.progress > span{
+  display:block; height:100%; width:20%;
+  background:linear-gradient(90deg, var(--brand-600), var(--accent-700));
+  border-radius:999px; transition:width .3s ease;
+}
+
+.step > h3{margin-bottom:.35rem; font-size:1.1875rem}
+.step > .step-desc{color:var(--text-muted); font-size:.9375rem; margin-bottom:1.5rem}
+
+.field{margin-bottom:1.35rem}
+.field > label, .field-label{
+  display:block; font-weight:650; font-size:.9375rem;
+  margin-bottom:.45rem; color:var(--brand-900);
+}
+.req{color:var(--danger-700); margin-left:.15rem}
+.hint{font-size:.8438rem; color:var(--text-muted); margin:.4rem 0 0}
+
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], textarea, select{
+  width:100%; padding:.8rem .95rem;
+  font:inherit; font-size:.9688rem; color:var(--text);
+  background:#fff; border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+textarea{resize:vertical; min-height:130px; line-height:1.6}
+input:hover, textarea:hover, select:hover{border-color:#B6C2D4}
+input:focus, textarea:focus, select:focus{
+  outline:none; border-color:var(--brand-600);
+  box-shadow:0 0 0 3px rgba(37,99,235,.18);
+}
+[aria-invalid="true"]{border-color:var(--danger-700) !important}
+[aria-invalid="true"]:focus{box-shadow:0 0 0 3px rgba(180,35,24,.16) !important}
+
+.field-error{
+  display:flex; align-items:center; gap:.4rem;
+  color:var(--danger-700); font-size:.875rem; font-weight:600; margin-top:.45rem;
+}
+.counter{font-size:.8125rem; color:var(--text-muted); text-align:right; margin-top:.3rem}
+.counter.is-low{color:var(--danger-700); font-weight:600}
+
+.option-grid{display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit, minmax(230px,1fr))}
+.option{
+  display:flex; align-items:flex-start; gap:.75rem;
+  padding:.95rem 1rem; background:#fff; cursor:pointer;
+  border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  transition:border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.option:hover{border-color:#B6C2D4; background:var(--surface-2)}
+.option input[type="radio"]{
+  flex:0 0 auto; width:20px; height:20px; margin:.15rem 0 0;
+  accent-color:var(--brand-600); cursor:pointer;
+}
+.option:has(input:checked){
+  border-color:var(--brand-600); background:var(--brand-50);
+  box-shadow:inset 0 0 0 1px var(--brand-600);
+}
+.option__title{font-weight:650; font-size:.9375rem; display:block; line-height:1.35}
+.option__desc{font-size:.8438rem; color:var(--text-muted); display:block; margin-top:.15rem}
+
+.file-field{position:relative}
+.file-drop{
+  display:flex; flex-direction:column; align-items:center; gap:.35rem;
+  padding:1.9rem 1rem; text-align:center; cursor:pointer;
+  border:2px dashed var(--border); border-radius:var(--radius);
+  background:var(--surface-2); transition:.15s ease;
+}
+.file-drop:hover{border-color:var(--brand-600); background:var(--brand-50)}
+.file-field:focus-within .file-drop{outline:3px solid var(--focus); outline-offset:2px}
+.file-drop__title{font-weight:650; font-size:.9375rem; color:var(--brand-800)}
+.file-drop__hint{font-size:.8438rem; color:var(--text-muted)}
+.file-list{list-style:none; margin-top:.85rem; display:grid; gap:.5rem}
+.file-list li{
+  display:flex; align-items:center; gap:.6rem; font-size:.875rem;
+  background:var(--surface-2); border:1px solid var(--border);
+  border-radius:8px; padding:.5rem .75rem; color:var(--text-muted);
+}
+
+.callout{
+  display:flex; gap:.75rem; align-items:flex-start;
+  border-radius:var(--radius-sm); padding:.95rem 1.1rem;
+  font-size:.9062rem; margin-bottom:1.5rem; line-height:1.55;
+}
+.callout svg{flex:0 0 auto; margin-top:.15rem}
+.callout--warn{background:var(--warn-50); border:1px solid #F0DFA8; color:var(--warn-800)}
+.callout--info{background:var(--brand-50); border:1px solid #C7DAFB; color:#1E3A6E}
+.callout--success{background:var(--success-50); border:1px solid #B5E4C9; color:var(--success-800)}
+.callout:last-child{margin-bottom:0}
+
+.summary{
+  display:grid; grid-template-columns:minmax(130px,180px) 1fr;
+  gap:.85rem 1.25rem; margin:0 0 1.75rem;
+  background:var(--surface-2); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1.25rem 1.35rem;
+}
+.summary dt{font-weight:650; font-size:.875rem; color:var(--text-muted)}
+.summary dd{margin:0; font-size:.9375rem; overflow-wrap:anywhere}
+@media (max-width:560px){
+  .summary{grid-template-columns:1fr; gap:.2rem 0}
+  .summary dd{margin-bottom:.75rem}
+}
+
+.checkbox{display:flex; align-items:flex-start; gap:.7rem; font-size:.9375rem; line-height:1.55}
+.checkbox input{
+  flex:0 0 auto; width:20px; height:20px; margin-top:.15rem;
+  accent-color:var(--brand-600); cursor:pointer;
+}
+
+.wizard__actions{
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.wizard__actions .spacer{flex:1 1 auto}
+@media (max-width:480px){
+  .wizard__actions{flex-direction:column-reverse}
+  .wizard__actions .btn{width:100%}
+}
+
+/* Sucesso */
+.success{padding:clamp(1.5rem, 1rem + 2vw, 2.75rem); text-align:center}
+.success__icon{
+  display:grid; place-items:center; width:64px; height:64px; margin:0 auto 1.25rem;
+  border-radius:50%; background:var(--accent-50); color:var(--accent-700);
+}
+.success h3{font-size:1.375rem}
+.success p{color:var(--text-muted); max-width:52ch; margin-inline:auto}
+
+.protocol-box{
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  background:var(--brand-900); color:#fff; border-radius:var(--radius);
+  padding:1.15rem 1.35rem; margin:1.75rem auto; max-width:460px;
+  flex-wrap:wrap;
+}
+.protocol-box__label{font-size:.75rem; text-transform:uppercase; letter-spacing:.1em; color:#A9BEE0; display:block}
+.protocol-box__value{font-size:1.375rem; font-weight:800; letter-spacing:.06em; font-variant-numeric:tabular-nums}
+.protocol-box .btn--light{min-height:42px; padding:.5rem 1rem; font-size:.875rem}
+.success__actions{display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; margin-top:1.5rem}
+
+/* ============================================================
+   8. ACOMPANHAMENTO (espaçamentos corrigidos)
+   ============================================================ */
+.track-page{padding-block:clamp(2.5rem, 2rem + 4vw, 4.5rem)}
+.track{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); box-shadow:var(--shadow-sm);
+  max-width:780px; margin-inline:auto;
+  padding:clamp(1.75rem, 1.25rem + 3vw, 3.25rem);
+}
+.track h2{margin-bottom:.5rem}
+.track > .lead{margin-bottom:0}
+.track__form{
+  display:flex; gap:.85rem; flex-wrap:wrap;
+  margin-top:1.9rem;
+}
+.track__form input{
+  flex:1 1 260px; text-transform:uppercase; letter-spacing:.06em; font-weight:650;
+}
+.track__form .btn{flex:0 0 auto}
+.track > .hint{margin-top:.9rem}
+.track .field-error{margin-top:.9rem}
+
+.track__result{
+  margin-top:2.25rem; padding-top:2rem;
+  border-top:1px solid var(--border);
+}
+.track__result-head{display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin-bottom:.35rem}
+.track__result h3{font-size:1.125rem; margin:0}
+.track__result .hint{margin-top:.15rem}
+.timeline{list-style:none; display:grid; gap:0; margin-top:1.75rem}
+.timeline li{position:relative; padding:0 0 1.6rem 2.25rem}
+.timeline li:last-child{padding-bottom:0}
+.timeline li::before{
+  content:""; position:absolute; left:9px; top:24px; bottom:0; width:2px; background:var(--border);
+}
+.timeline li:last-child::before{display:none}
+.timeline .marker{
+  position:absolute; left:0; top:3px; width:20px; height:20px; border-radius:50%;
+  background:#fff; border:2.5px solid var(--border);
+}
+.timeline li.done .marker{background:var(--accent-700); border-color:var(--accent-700)}
+.timeline li.current .marker{border-color:var(--brand-600); background:#fff; box-shadow:0 0 0 4px var(--brand-50)}
+.timeline .tl-title{font-weight:650; font-size:.9375rem; display:block}
+.timeline .tl-meta{font-size:.8438rem; color:var(--text-muted)}
+
+/* ============================================================
+   9. BADGES
+   ============================================================ */
+.badge{
+  display:inline-flex; align-items:center; gap:.35rem;
+  padding:.3rem .7rem; border-radius:999px;
+  font-size:.7812rem; font-weight:700; letter-spacing:.01em;
+  border:1px solid transparent; white-space:nowrap;
+}
+.badge--neutral{background:#EEF2F8; color:#3C4C66; border-color:#DCE3EE}
+.badge--info{background:var(--brand-50); color:#1E3A6E; border-color:#C7DAFB}
+.badge--warn{background:var(--warn-50); color:var(--warn-800); border-color:#F0DFA8}
+.badge--success{background:var(--success-50); color:var(--success-800); border-color:#B5E4C9}
+.badge--muted{background:#F1F3F7; color:#5A6B85; border-color:#E1E6EF}
+
+/* ============================================================
+   10. FAQ
+   ============================================================ */
+.faq{max-width:820px; margin-inline:auto; display:grid; gap:.75rem}
+.faq details{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden}
+.faq summary{
+  cursor:pointer; list-style:none; padding:1.05rem 1.35rem;
+  font-weight:650; font-size:.9688rem; color:var(--brand-900);
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  min-height:52px;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:""; flex:0 0 auto; width:11px; height:11px;
+  border-right:2.5px solid var(--brand-700); border-bottom:2.5px solid var(--brand-700);
+  transform:rotate(45deg); transition:transform .2s ease; margin-right:3px;
+}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq summary:hover{background:var(--surface-2)}
+.faq .faq__body{padding:0 1.35rem 1.25rem; color:var(--text-muted); font-size:.9375rem}
+.faq .faq__body p:last-child{margin-bottom:0}
+
+/* ============================================================
+   11. ADMIN — LOGIN
+   ============================================================ */
+.admin-shell{
+  min-height:100vh; display:flex; flex-direction:column;
+  background:linear-gradient(160deg, #0B2545 0%, #13315C 45%, #1B4B8F 100%);
+}
+.admin-shell__top{ padding:1.25rem 0; }
+.admin-shell__top .brand__name{color:#fff}
+.admin-shell__top .brand__sub{color:#A9BEE0}
+.admin-shell__top a{color:#C7D7F2; text-decoration:none; font-size:.875rem; font-weight:600}
+.admin-shell__top a:hover{color:#fff; text-decoration:underline}
+
+.login-wrap{
+  flex:1; display:grid; place-items:center;
+  padding:clamp(1.5rem, 1rem + 4vw, 3.5rem) 1.25rem 3rem;
+}
+.login-card{
+  width:min(430px, 100%); background:#fff;
+  border-radius:var(--radius-lg); padding:clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+  box-shadow:0 30px 70px -28px rgba(0,0,0,.55);
+}
+.login-card__icon{
+  display:grid; place-items:center; width:48px; height:48px;
+  border-radius:13px; background:var(--brand-50); color:var(--brand-700);
+  margin-bottom:1.1rem;
+}
+.login-card h1{font-size:1.5rem; margin-bottom:.35rem}
+.login-card > p{color:var(--text-muted); font-size:.9375rem; margin-bottom:1.6rem}
+.login-card .field:last-of-type{margin-bottom:1.1rem}
+.login-foot{
+  margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border);
+  font-size:.8438rem; color:var(--text-muted);
+}
+.login-foot strong{color:var(--brand-900)}
+.credential-note{
+  background:var(--surface-2); border:1px dashed var(--border);
+  border-radius:var(--radius-sm); padding:.75rem .9rem;
+  font-size:.8125rem; color:var(--text-muted); margin-top:1rem;
+}
+.credential-note code{
+  font-family:ui-monospace, Menlo, Consolas, monospace;
+  background:#fff; border:1px solid var(--border); border-radius:5px;
+  padding:.05rem .35rem; font-size:.8125rem; color:var(--brand-900);
+}
+
+/* ============================================================
+   12. ADMIN — PAINEL
+   ============================================================ */
+.admin-bar{
+  background:var(--brand-900); color:#fff;
+  position:sticky; top:0; z-index:40;
+}
+.admin-bar__inner{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:1rem; flex-wrap:wrap; min-height:72px; padding-block:.75rem;
+}
+.admin-bar .brand__name{color:#fff}
+.admin-bar .brand__sub{color:#A9BEE0}
+.admin-bar__right{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap}
+.admin-user{
+  display:inline-flex; align-items:center; gap:.45rem;
+  font-size:.8125rem; font-weight:600; color:#D7E2F5;
+  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18);
+  padding:.35rem .75rem; border-radius:999px;
+}
+.admin-bar .btn--ghost{color:#D7E2F5; border-color:rgba(255,255,255,.35)}
+.admin-bar .btn--ghost:hover{background:rgba(255,255,255,.12); color:#fff; border-color:rgba(255,255,255,.6)}
+
+.admin-main{padding-block:clamp(2rem, 1.5rem + 2vw, 3rem) 4rem}
+.admin-main h1{font-size:clamp(1.5rem, 1.2rem + 1.5vw, 2rem); margin-bottom:.35rem}
+.admin-main > .lead{margin-bottom:2rem}
+
+.stat-grid{display:grid; gap:1rem; grid-template-columns:repeat(auto-fit, minmax(170px,1fr)); margin-bottom:2rem}
+.stat{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1.1rem 1.25rem;
+  box-shadow:var(--shadow-sm);
+}
+.stat__label{display:block; font-size:.8125rem; font-weight:650; color:var(--text-muted); margin-bottom:.35rem}
+.stat__value{font-size:1.75rem; font-weight:800; color:var(--brand-900); line-height:1.1; font-variant-numeric:tabular-nums}
+.stat--accent .stat__value{color:var(--accent-700)}
+
+.toolbar{
+  display:flex; gap:.85rem; flex-wrap:wrap; align-items:flex-end;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1.1rem 1.25rem;
+  box-shadow:var(--shadow-sm); margin-bottom:1rem;
+}
+.toolbar .field{margin:0; flex:1 1 220px; min-width:0}
+.toolbar .field > label{font-size:.8125rem; margin-bottom:.35rem}
+.toolbar .field--grow{flex:2 1 260px}
+.toolbar__actions{display:flex; gap:.5rem; align-items:flex-end}
+
+.results-count{font-size:.875rem; color:var(--text-muted); margin-bottom:1rem}
+
+.table-wrap{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-sm);
+}
+.data-table{width:100%; border-collapse:collapse; font-size:.9062rem}
+.data-table th{
+  text-align:left; padding:.85rem 1.1rem; background:var(--surface-2);
+  font-size:.7812rem; font-weight:750; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--text-muted);
+  border-bottom:1px solid var(--border); white-space:nowrap;
+}
+.data-table td{
+  padding:.9rem 1.1rem; border-bottom:1px solid #EDF1F7;
+  vertical-align:middle; color:var(--text);
+}
+.data-table tbody tr:last-child td{border-bottom:0}
+.data-table tbody tr:hover{background:var(--surface-2)}
+.data-table td[data-label="Ações"]{text-align:right}
+
+@media (max-width: 860px){
+  .data-table thead{display:none}
+  .data-table, .data-table tbody, .data-table tr, .data-table td{display:block; width:100%}
+  .data-table tr{
+    border-bottom:1px solid var(--border); padding:.4rem 0;
+  }
+  .data-table tr:last-child{border-bottom:0}
+  .data-table td{
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    border:0; padding:.45rem 1.1rem;
+  }
+  .data-table td::before{
+    content:attr(data-label);
+    font-size:.7812rem; font-weight:750; text-transform:uppercase;
+    letter-spacing:.05em; color:var(--text-muted); flex:0 0 auto;
+  }
+  .data-table td[data-label="Ações"]{justify-content:flex-end; padding-top:.7rem}
+  .data-table td[data-label="Ações"]::before{display:none}
+}
+
+.empty-state{
+  background:var(--surface); border:1px dashed var(--border);
+  border-radius:var(--radius); padding:3rem 1.5rem; text-align:center;
+  color:var(--text-muted);
+}
+.empty-state strong{display:block; color:var(--brand-900); font-size:1.0625rem; margin-bottom:.35rem}
+
+/* ============================================================
+   13. MODAL
+   ============================================================ */
+dialog#reportModal{
+  border:0; padding:0; width:min(760px, calc(100vw - 2rem));
+  max-height:calc(100vh - 3rem); border-radius:var(--radius-lg);
+  box-shadow:0 30px 80px -20px rgba(16,24,40,.5);
+  color:var(--text); background:#fff; overflow:hidden;
+}
+dialog#reportModal[open]{display:flex; flex-direction:column}
+dialog#reportModal::backdrop{background:rgba(11,37,69,.55); backdrop-filter:blur(2px)}
+
+.modal__head{
+  display:flex; align-items:flex-start; justify-content:space-between; gap:1rem;
+  padding:1.25rem 1.5rem; border-bottom:1px solid var(--border);
+  flex:0 0 auto;
+}
+.modal__eyebrow{
+  font-size:.75rem; font-weight:750; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--brand-700); display:block; margin-bottom:.2rem;
+}
+.modal__head h2{font-size:1.1875rem; margin:0}
+.modal__body{padding:1.5rem; overflow-y:auto}
+.modal__body > *:last-child{margin-bottom:0}
+
+.modal-meta{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr));
+  gap:1rem 1.5rem; margin:0 0 1.5rem;
+  background:var(--surface-2); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1.1rem 1.25rem;
+}
+.modal-meta div{min-width:0}
+.modal-meta dt{font-size:.7812rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); margin-bottom:.15rem}
+.modal-meta dd{margin:0; font-size:.9375rem; overflow-wrap:anywhere}
+
+.modal-block{margin-bottom:1.75rem}
+.modal-block > h3{font-size:.9375rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted); margin-bottom:.6rem}
+.modal-quote{
+  background:var(--surface-2); border-left:3px solid var(--brand-600);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:.9rem 1.1rem; font-size:.9375rem; white-space:pre-wrap;
+}
+.notes-list{list-style:none; display:grid; gap:.65rem; margin-bottom:1rem}
+.notes-list li{
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:.75rem .9rem; font-size:.9062rem; background:#fff;
+}
+.notes-list .note-meta{display:block; font-size:.7812rem; color:var(--text-muted); margin-top:.35rem}
+.notes-empty{font-size:.9062rem; color:var(--text-muted); margin-bottom:1rem}
+
+.inline-form{display:flex; gap:.75rem; flex-wrap:wrap; align-items:flex-end}
+.inline-form .field{margin:0; flex:1 1 220px; min-width:0}
+
+/* ============================================================
+   14. TOAST
+   ============================================================ */
+#toast{
+  position:fixed; left:50%; bottom:1.5rem; transform:translate(-50%, 150%);
+  z-index:100; background:var(--brand-900); color:#fff;
+  padding:.85rem 1.35rem; border-radius:999px;
+  font-size:.9062rem; font-weight:600; box-shadow:0 18px 40px -18px rgba(0,0,0,.6);
+  transition:transform .25s ease; max-width:calc(100vw - 2rem); text-align:center;
+}
+#toast.is-visible{transform:translate(-50%, 0)}
+
+/* ============================================================
+   15. FOOTER
+   ============================================================ */
+.site-footer{
+  background:var(--brand-900); color:#B9C9E4;
+  padding-block:3rem 2rem; margin-top:2rem;
+}
+.site-footer h4{color:#fff; font-size:.9375rem; margin-bottom:1rem}
+.site-footer a{color:#B9C9E4; text-decoration:none; font-size:.9062rem}
+.site-footer a:hover{color:#fff; text-decoration:underline}
+.footer__grid{
+  display:grid; gap:2rem; grid-template-columns:1.4fr repeat(2, 1fr);
+  padding-bottom:2rem; border-bottom:1px solid rgba(255,255,255,.14);
+}
+.footer__grid ul{list-style:none; display:grid; gap:.6rem}
+.footer__bottom{
+  display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+  padding-top:1.5rem; font-size:.8438rem; color:#8FA4C6;
+}
+.footer__brand{display:flex; align-items:center; gap:.7rem; color:#fff; font-weight:800; margin-bottom:.9rem}
+@media (max-width:760px){ .footer__grid{grid-template-columns:1fr} }
+
+/* ============================================================
+   16. MOTION / CONTRAST
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+@media (prefers-contrast: more){
+  :root{--border:#8A97AB; --text-muted:#374151}
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Ir para o conteúdo principal</a>
+
+<!-- ==================== HEADER PÚBLICO ==================== -->
+<header class="site-header" id="siteHeader">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="#/">
+      <span class="brand__mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+      </span>
+      <span>
+        <span class="brand__name">Canal Seguro</span>
+        <span class="brand__sub">Denúncias anônimas</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="#/" data-scrollto="como-funciona">Como funciona</a>
+      <a href="#/" data-scrollto="garantias">Garantias</a>
+      <a href="#/" data-scrollto="duvidas">Dúvidas</a>
+      <a href="#/acompanhar">Acompanhar</a>
+      <a href="#/denunciar" class="btn btn--primary nav__cta">Fazer denúncia</a>
+    </nav>
+
+    <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileNav">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+      Menu
+    </button>
+  </div>
+
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <a href="#/" data-scrollto="como-funciona">Como funciona</a>
+    <a href="#/" data-scrollto="garantias">Garantias</a>
+    <a href="#/" data-scrollto="duvidas">Dúvidas</a>
+    <a href="#/acompanhar">Acompanhar protocolo</a>
+    <a href="#/denunciar" class="btn btn--primary">Fazer denúncia</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================================================
+       VIEW: HOME
+       ============================================================ -->
+  <section class="view" data-view="home">
+
+    <div class="hero" id="top">
+      <div class="wrap">
+        <div class="hero__grid">
+          <div>
+            <p class="hero__badge">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              100% anônimo · não registramos IP nem dados do dispositivo
+            </p>
+            <h1>Sua voz protege. Sua identidade permanece só sua.</h1>
+            <p class="lead">
+              Um canal seguro para relatar condutas antiéticas, assédio, fraude ou qualquer violação
+              ao nosso Código de Conduta. Você não precisa se identificar para ser ouvido.
+            </p>
+            <div class="hero__actions">
+              <a href="#/denunciar" class="btn btn--primary btn--lg">
+                Registrar denúncia
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+              <a href="#/acompanhar" class="btn btn--light btn--lg">Acompanhar protocolo</a>
+            </div>
+            <p class="hero__note">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              Retorno em até 7 dias úteis · Canal disponível 24h
+            </p>
+          </div>
+
+          <aside class="hero__card" aria-labelledby="hero-card-title">
+            <h2 id="hero-card-title">O que acontece depois do envio</h2>
+            <ul class="hero__list">
+              <li>
+                <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Você recebe um <strong>número de protocolo</strong> para acompanhar o caso.</span>
+              </li>
+              <li>
+                <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Um comitê independente faz a <strong>análise inicial em até 7 dias úteis</strong>.</span>
+              </li>
+              <li>
+                <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Se você deixar um contato, retornamos com <strong>perguntas e andamento</strong>.</span>
+              </li>
+              <li>
+                <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Garantia de <strong>não retaliação</strong> a quem denuncia de boa-fé.</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- Como funciona -->
+    <div class="section" id="como-funciona">
+      <div class="wrap">
+        <span class="eyebrow">Como funciona</span>
+        <h2>Três passos, sem burocracia</h2>
+        <p class="lead" style="margin-bottom:2.25rem">
+          O processo foi desenhado para ser rápido e seguro — do primeiro clique ao retorno da análise.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Descreva o ocorrido</h3>
+            <p>Escolha a categoria, conte o que aconteceu e, se quiser, anexe evidências como documentos ou imagens.</p>
+          </article>
+          <article class="card">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Receba seu protocolo</h3>
+            <p>Um código único é gerado na hora. Guarde-o: é a única chave para consultar o andamento do caso.</p>
+          </article>
+          <article class="card">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Acompanhe o andamento</h3>
+            <p>Use o protocolo para ver o status e ler as mensagens do comitê responsável pela apuração.</p>
+          </article>
+        </div>
+
+        <div class="callout callout--info" style="margin-top:2rem; max-width:720px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>
+            Já registrou uma denúncia? <a href="#/acompanhar">Consulte o andamento pelo protocolo</a>.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Garantias -->
+    <div class="section section--tight" id="garantias">
+      <div class="wrap">
+        <span class="eyebrow">Garantias</span>
+        <h2>Por que este canal é confiável</h2>
+        <p class="lead" style="margin-bottom:2.25rem">
+          Segurança da informação e conformidade com a LGPD (Lei 13.709/2018) em cada etapa.
+        </p>
+
+        <div class="grid-4">
+          <article class="card">
+            <span class="card__icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="m2 2 20 20"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+            </span>
+            <h3>Anonimato real</h3>
+            <p>Não registramos IP, localização, cookies de rastreamento ou identificadores do dispositivo.</p>
+          </article>
+
+          <article class="card">
+            <span class="card__icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <h3>Criptografia ponta a ponta</h3>
+            <p>O conteúdo é cifrado em trânsito e em repouso. Apenas o comitê de ética tem acesso.</p>
+          </article>
+
+          <article class="card">
+            <span class="card__icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <h3>Proteção contra retaliação</h3>
+            <p>Denúncias de boa-fé são protegidas. Qualquer retaliação é tratada como falta grave.</p>
+          </article>
+
+          <article class="card">
+            <span class="card__icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+            </span>
+            <h3>Conformidade LGPD</h3>
+            <p>Tratamento de dados com finalidade específica, prazo definido e sigilo garantido.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="section" id="duvidas">
+      <div class="wrap">
+        <div style="text-align:center; margin-bottom:2rem">
+          <span class="eyebrow">Dúvidas frequentes</span>
+          <h2>Perguntas sobre anonimato e segurança</h2>
+        </div>
+
+        <div class="faq">
+          <details>
+            <summary>Minha denúncia é realmente anônima?</summary>
+            <div class="faq__body">
+              <p>Sim. O formulário não solicita nome, CPF, matrícula ou e-mail obrigatório, e não registramos
+              endereço IP, geolocalização ou identificadores do dispositivo. O protocolo gerado é aleatório
+              e não possui vínculo com sua identidade.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Se eu informar meu e-mail, deixo de ser anônimo?</summary>
+            <div class="faq__body">
+              <p>Você deixa de ser anônimo <strong>para o comitê de ética</strong>, que poderá entrar em contato
+              para esclarecer pontos do relato. O e-mail não é compartilhado com a área ou as pessoas citadas
+              na denúncia. Se isso for uma preocupação, use apenas o protocolo.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>O que acontece se eu perder o protocolo?</summary>
+            <div class="faq__body">
+              <p>Infelizmente não é possível recuperá-lo — justamente porque não armazenamos nenhuma informação
+              que ligue o protocolo a você. Por isso, recomendamos baixar o comprovante ao final do envio.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Posso anexar provas como fotos e documentos?</summary>
+            <div class="faq__body">
+              <p>Sim. Aceitamos PDF, DOC, DOCX, JPG e PNG de até 10 MB por arquivo. Atenção: fotos e documentos
+              podem conter metadados (autor, data, localização). Remova essas informações antes do envio se
+              quiser preservar totalmente o anonimato.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Quanto tempo leva para a denúncia ser analisada?</summary>
+            <div class="faq__body">
+              <p>A confirmação de recebimento é imediata. A análise inicial ocorre em até 7 dias úteis e o
+              retorno com o andamento é feito em até 30 dias, conforme a complexidade do caso.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Existe risco de retaliação?</summary>
+            <div class="faq__body">
+              <p>Não. Denúncias feitas de boa-fé são protegidas pela nossa política de não retaliação. Qualquer
+              ato de represália contra quem denuncia é tratado como violação grave do Código de Conduta.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       VIEW: REGISTRAR DENÚNCIA (página dedicada)
+       ============================================================ -->
+  <section class="view" data-view="denunciar" hidden>
+    <div class="page-band">
+      <div class="wrap">
+        <a class="backlink" href="#/">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          Voltar para o início
+        </a>
+        <h1>Registrar denúncia</h1>
+        <p class="lead">Leva cerca de 5 minutos. Campos com <span class="req" aria-hidden="true">*</span><span class="sr-only">asterisco</span> são obrigatórios.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="wrap">
+        <div class="report-shell">
+          <div class="report-banner">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>
+              <strong>Ambiente anônimo</strong>
+              Nenhum dado de identificação é coletado automaticamente. Não pedimos seu nome em nenhum momento.
+            </span>
+          </div>
+
+          <!-- WIZARD -->
+          <form class="wizard" id="reportForm" novalidate aria-describedby="form-live">
+            <div class="wizard__head">
+              <ol class="steps" aria-label="Etapas do formulário">
+                <li data-step="1"><span class="dot" aria-hidden="true">1</span><span class="lbl">Categoria</span></li>
+                <li data-step="2"><span class="dot" aria-hidden="true">2</span><span class="lbl">Detalhes</span></li>
+                <li data-step="3"><span class="dot" aria-hidden="true">3</span><span class="lbl">Evidências</span></li>
+                <li data-step="4"><span class="dot" aria-hidden="true">4</span><span class="lbl">Contato</span></li>
+                <li data-step="5"><span class="dot" aria-hidden="true">5</span><span class="lbl">Revisão</span></li>
+              </ol>
+              <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"
+                   aria-label="Progresso do formulário" aria-valuetext="Etapa 1 de 5">
+                <span></span>
+              </div>
+            </div>
+
+            <p id="form-live" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+            <!-- ETAPA 1 -->
+            <section class="step" data-step="1" aria-labelledby="step1-title">
+              <h3 id="step1-title" tabindex="-1">Qual é o tipo de ocorrência?</h3>
+              <p class="step-desc">Escolha a categoria que melhor descreve a situação.</p>
+
+              <fieldset style="border:0;padding:0;margin:0" aria-describedby="err-categoria">
+                <legend class="field-label">Categoria <span class="req" aria-hidden="true">*</span></legend>
+                <div class="option-grid">
+                  <label class="option">
+                    <input type="radio" name="categoria" value="assedio-moral" data-label="Assédio moral">
+                    <span><span class="option__title">Assédio moral</span><span class="option__desc">Humilhação, pressão excessiva, isolamento</span></span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="categoria" value="assedio-sexual" data-label="Assédio sexual">
+                    <span><span class="option__title">Assédio sexual</span><span class="option__desc">Constrangimento ou proposta indevida</span></span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="categoria" value="fraude" data-label="Fraude ou corrupção">
+                    <span><span class="option__title">Fraude ou corrupção</span><span class="option__desc">Desvio de recursos, suborno, conflito de interesses</span></span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="categoria" value="discriminacao" data-label="Discriminação">
+                    <span><span class="option__title">Discriminação</span><span class="option__desc">Raça, gênero, religião, idade, deficiência</span></span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="categoria" value="seguranca" data-label="Segurança do trabalho">
+                    <span><span class="option__title">Segurança do trabalho</span><span class="option__desc">Riscos, condições inseguras, acidentes</span></span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="categoria" value="outro" data-label="Outro">
+                    <span><span class="option__title">Outro</span><span class="option__desc">Violação do Código de Conduta</span></span>
+                  </label>
+                </div>
+                <p class="field-error" id="err-categoria" hidden>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+                  Selecione uma categoria para continuar.
+                </p>
+              </fieldset>
+            </section>
+
+            <!-- ETAPA 2 -->
+            <section class="step" data-step="2" aria-labelledby="step2-title" hidden>
+              <h3 id="step2-title" tabindex="-1">Descreva a ocorrência</h3>
+              <p class="step-desc">Quanto mais detalhes, mais rápida a apuração. Evite incluir seus dados pessoais.</p>
+
+              <div class="field">
+                <label for="descricao">O que aconteceu? <span class="req" aria-hidden="true">*</span></label>
+                <textarea id="descricao" name="descricao" rows="6"
+                          aria-describedby="descricao-hint descricao-counter err-descricao"
+                          placeholder="Descreva a situação com o máximo de detalhes: o que ocorreu, quando, onde e quem estava envolvido."></textarea>
+                <p class="hint" id="descricao-hint">Mínimo de 20 caracteres. Não é necessário se identificar.</p>
+                <p class="counter" id="descricao-counter" aria-live="off">0 caracteres</p>
+                <p class="field-error" id="err-descricao" hidden>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+                  Descreva a ocorrência com pelo menos 20 caracteres.
+                </p>
+              </div>
+
+              <div class="field">
+                <label for="local">Local ou unidade</label>
+                <input type="text" id="local" name="local"
+                       placeholder="Ex.: Filial Recife — setor de Logística"
+                       aria-describedby="local-hint">
+                <p class="hint" id="local-hint">Opcional. Ajuda a direcionar a apuração.</p>
+              </div>
+
+              <div class="field">
+                <label for="data">Data aproximada</label>
+                <input type="date" id="data" name="data" aria-describedby="data-hint">
+                <p class="hint" id="data-hint">Opcional. Se não souber a data exata, deixe em branco.</p>
+              </div>
+
+              <div class="field">
+                <label for="envolvidos">Pessoas ou áreas envolvidas</label>
+                <input type="text" id="envolvidos" name="envolvidos"
+                       placeholder="Ex.: Gestor do setor, fornecedor X"
+                       aria-describedby="envolvidos-hint">
+                <p class="hint" id="envolvidos-hint">Opcional. Use cargos ou funções se preferir não citar nomes.</p>
+              </div>
+            </section>
+
+            <!-- ETAPA 3 -->
+            <section class="step" data-step="3" aria-labelledby="step3-title" hidden>
+              <h3 id="step3-title" tabindex="-1">Evidências (opcional)</h3>
+              <p class="step-desc">Anexe documentos, imagens ou arquivos que ajudem a comprovar o relato.</p>
+
+              <div class="callout callout--warn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                <span>
+                  <strong>Atenção à privacidade.</strong>
+                  Fotos e documentos podem conter metadados (nome do autor, localização).
+                  Remova essas informações antes de enviar se quiser preservar o anonimato.
+                </span>
+              </div>
+
+              <div class="field file-field">
+                <label class="file-drop" for="anexos">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--brand-700)">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>
+                  </svg>
+                  <span class="file-drop__title">Clique para selecionar arquivos</span>
+                  <span class="file-drop__hint">PDF, DOC, DOCX, JPG ou PNG · até 10 MB por arquivo</span>
+                </label>
+                <input class="sr-only" type="file" id="anexos" name="anexos" multiple
+                       accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                       aria-describedby="anexos-hint">
+                <p class="hint" id="anexos-hint">Você pode enviar a denúncia sem anexos e complementar depois pelo protocolo.</p>
+                <ul class="file-list" id="file-list" aria-live="polite" aria-label="Arquivos selecionados"></ul>
+              </div>
+            </section>
+
+            <!-- ETAPA 4 -->
+            <section class="step" data-step="4" aria-labelledby="step4-title" hidden>
+              <h3 id="step4-title" tabindex="-1">Como você quer receber retorno?</h3>
+              <p class="step-desc">Esta escolha não afeta a apuração — apenas a forma de contato.</p>
+
+              <fieldset style="border:0;padding:0;margin:0 0 1.5rem">
+                <legend class="field-label">Preferência de contato <span class="req" aria-hidden="true">*</span></legend>
+                <div class="option-grid">
+                  <label class="option">
+                    <input type="radio" name="contato" value="nao" id="contato-nao" checked>
+                    <span>
+                      <span class="option__title">Manter anonimato total</span>
+                      <span class="option__desc">Recomendado. Você acompanha apenas pelo protocolo.</span>
+                    </span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="contato" value="sim" id="contato-sim">
+                    <span>
+                      <span class="option__title">Quero receber retorno</span>
+                      <span class="option__desc">Informe um e-mail. Isso reduz o anonimato.</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div id="email-field" class="field" hidden>
+                <div class="callout callout--warn" style="margin-bottom:1rem">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                  <span>
+                    <strong>Isso quebra o anonimato.</strong>
+                    Ao informar um e-mail, seu relato deixa de ser totalmente anônimo para o comitê.
+                    Se preferir, use um endereço criado especificamente para este contato.
+                  </span>
+                </div>
+                <label for="email">E-mail para retorno <span class="req" aria-hidden="true">*</span></label>
+                <input type="email" id="email" name="email" autocomplete="email"
+                       placeholder="seu.email@exemplo.com"
+                       aria-describedby="email-hint err-email">
+                <p class="hint" id="email-hint">Usado exclusivamente para tratar deste caso. Não enviamos marketing.</p>
+                <p class="field-error" id="err-email" hidden>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+                  Informe um e-mail válido.
+                </p>
+              </div>
+            </section>
+
+            <!-- ETAPA 5 -->
+            <section class="step" data-step="5" aria-labelledby="step5-title" hidden>
+              <h3 id="step5-title" tabindex="-1">Revise antes de enviar</h3>
+              <p class="step-desc">Confira as informações. Depois do envio, só é possível complementar pelo protocolo.</p>
+
+              <dl class="summary" id="summary"></dl>
+
+              <div class="field">
+                <label class="checkbox" for="confirmo">
+                  <input type="checkbox" id="confirmo" name="confirmo" aria-describedby="err-confirmo">
+                  <span>
+                    Declaro que as informações prestadas são verdadeiras e de boa-fé, ciente de que
+                    denúncias comprovadamente falsas podem gerar responsabilização.
+                    <span class="req" aria-hidden="true">*</span>
+                  </span>
+                </label>
+                <p class="field-error" id="err-confirmo" hidden>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+                  É necessário confirmar a declaração para enviar.
+                </p>
+              </div>
+            </section>
+
+            <div class="wizard__actions">
+              <button type="button" class="btn btn--ghost" id="btnBack" hidden>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                Voltar
+              </button>
+              <span class="spacer"></span>
+              <button type="button" class="btn btn--primary" id="btnNext">
+                Continuar
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <button type="submit" class="btn btn--primary" id="btnSubmit" hidden>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Enviar denúncia anônima
+              </button>
+            </div>
+          </form>
+
+          <!-- SUCESSO -->
+          <div class="success" id="successPanel" hidden>
+            <div class="success__icon" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h3 tabindex="-1" id="success-title">Denúncia registrada com sucesso</h3>
+            <p>
+              Sua denúncia foi recebida pelo comitê de ética. Guarde o protocolo abaixo —
+              ele é a <strong>única forma</strong> de consultar o andamento do caso.
+            </p>
+
+            <div class="protocol-box">
+              <div>
+                <span class="protocol-box__label">Seu protocolo</span>
+                <span class="protocol-box__value" id="protocolValue">—</span>
+              </div>
+              <button type="button" class="btn btn--light" id="btnCopy">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copiar
+              </button>
+            </div>
+            <p class="sr-only" id="copy-live" aria-live="polite"></p>
+
+            <div class="callout callout--info" style="text-align:left; max-width:560px; margin-inline:auto">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              <span>
+                <strong>Não feche esta página sem anotar o protocolo.</strong>
+                Por segurança, não é possível recuperá-lo depois — nem nós sabemos quem você é.
+              </span>
+            </div>
+
+            <div class="success__actions">
+              <button type="button" class="btn btn--ghost" id="btnDownload">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                Baixar comprovante
+              </button>
+              <button type="button" class="btn btn--ghost" id="btnTrackNow">Acompanhar protocolo</button>
+              <button type="button" class="btn btn--ghost" id="btnNew">Nova denúncia</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       VIEW: ACOMPANHAR PROTOCOLO
+       ============================================================ -->
+  <section class="view" data-view="acompanhar" hidden>
+    <div class="page-band">
+      <div class="wrap">
+        <a class="backlink" href="#/">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          Voltar para o início
+        </a>
+        <h1>Acompanhar protocolo</h1>
+        <p class="lead">Consulte o andamento da sua denúncia usando o código recebido no registro.</p>
+      </div>
+    </div>
+
+    <div class="track-page">
+      <div class="wrap">
+        <div class="track">
+          <h2>Consultar andamento</h2>
+          <p class="lead">Digite o número do protocolo para ver o status atual da apuração.</p>
+
+          <form class="track__form" id="trackForm" novalidate>
+            <label class="sr-only" for="protocolo">Número do protocolo</label>
+            <input type="text" id="protocolo" name="protocolo"
+                   placeholder="DN-2026-XXXXXX" autocomplete="off" spellcheck="false"
+                   aria-describedby="protocolo-hint track-error">
+            <button type="submit" class="btn btn--dark">Consultar</button>
+          </form>
+          <p class="hint" id="protocolo-hint">Formato: DN-ANO-6CARACTERES. Para testar, use <span class="mono">DN-2026-7K4M2Q</span>.</p>
+          <p class="field-error" id="track-error" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+            <span id="track-error-text">Protocolo não encontrado.</span>
+          </p>
+
+          <div class="track__result" id="trackResult" hidden aria-live="polite">
+            <div class="track__result-head">
+              <h3 id="trackStatus">—</h3>
+              <span class="badge badge--info" id="trackBadge">—</span>
+            </div>
+            <p class="hint" id="trackMeta">—</p>
+
+            <ol class="timeline" id="trackTimeline"></ol>
+
+            <div class="callout callout--info" style="margin-top:1.75rem">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              <span>
+                O status é atualizado pelo comitê de ética. Se você informou um e-mail de retorno,
+                também receberá as atualizações por lá.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       VIEW: ADMIN — LOGIN
+       ============================================================ -->
+  <section class="view" data-view="admin-login" hidden>
+    <div class="admin-shell">
+      <div class="admin-shell__top">
+        <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+          <a class="brand" href="#/">
+            <span class="brand__mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+              </svg>
+            </span>
+            <span>
+              <span class="brand__name">Canal Seguro</span>
+              <span class="brand__sub">Área restrita</span>
+            </span>
+          </a>
+          <a href="#/">← Voltar ao site</a>
+        </div>
+      </div>
+
+      <div class="login-wrap">
+        <div class="login-card">
+          <div class="login-card__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h1>Acesso administrativo</h1>
+          <p>Área exclusiva do comitê de ética e conformidade. O acesso é concedido pela equipe de segurança da informação.</p>
+
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="loginEmail">E-mail corporativo</label>
+              <input type="email" id="loginEmail" name="email" autocomplete="username"
+                     placeholder="nome@empresa.com" aria-describedby="loginError">
+            </div>
+
+            <div class="field">
+              <label for="loginPassword">Senha</label>
+              <div style="position:relative">
+                <input type="password" id="loginPassword" name="password" autocomplete="current-password"
+                       placeholder="Sua senha" style="padding-right:6.5rem">
+                <button type="button" class="btn btn--ghost btn--sm"
+                        id="togglePassword" aria-pressed="false"
+                        style="position:absolute;right:.35rem;top:50%;transform:translateY(-50%);min-height:36px;padding:.25rem .7rem;font-size:.8125rem">
+                  Mostrar
+                </button>
+              </div>
+            </div>
+
+            <p class="field-error" id="loginError" hidden role="alert">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+              <span id="loginErrorText">Credenciais inválidas.</span>
+            </p>
+
+            <button type="submit" class="btn btn--primary btn--block btn--lg">Entrar no painel</button>
+          </form>
+
+          <div class="credential-note">
+            <strong>Protótipo:</strong> use <code>comite@empresa.com</code> e senha <code>demo1234</code>.
+          </div>
+
+          <p class="login-foot">
+            <strong>Não há cadastro público.</strong> Novas contas são criadas exclusivamente pelo
+            administrador de segurança. Em caso de perda de acesso, contate o suporte interno.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       VIEW: ADMIN — PAINEL
+       ============================================================ -->
+  <section class="view" data-view="admin-painel" hidden>
+    <div class="admin-bar">
+      <div class="wrap admin-bar__inner">
+        <a class="brand" href="#/admin/painel">
+          <span class="brand__mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+          </span>
+          <span>
+            <span class="brand__name">Canal Seguro</span>
+            <span class="brand__sub">Painel do comitê</span>
+          </span>
+        </a>
+
+        <div class="admin-bar__right">
+          <span class="admin-user" id="adminUser">comite@empresa.com</span>
+          <a class="btn btn--ghost btn--sm" href="#/acompanhar">Canal público</a>
+          <button type="button" class="btn btn--dark btn--sm" id="btnLogout">Sair</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap admin-main">
+      <h1>Denúncias recebidas</h1>
+      <p class="lead">Gerencie os relatos, atualize o status e registre as providências internas.</p>
+
+      <div class="stat-grid" id="statGrid"></div>
+
+      <div class="toolbar" role="search" aria-label="Filtros de denúncias">
+        <div class="field field--grow">
+          <label for="filterSearch">Buscar</label>
+          <input type="text" id="filterSearch" placeholder="Protocolo, categoria ou local">
+        </div>
+        <div class="field">
+          <label for="filterStatus">Status</label>
+          <select id="filterStatus">
+            <option value="">Todos os status</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterCategory">Categoria</label>
+          <select id="filterCategory">
+            <option value="">Todas as categorias</option>
+          </select>
+        </div>
+        <div class="toolbar__actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="btnClearFilters">Limpar filtros</button>
+        </div>
+      </div>
+
+      <p class="results-count" id="resultsCount" role="status" aria-live="polite"></p>
+
+      <div class="table-wrap" id="tableWrap">
+        <table class="data-table">
+          <caption class="sr-only">Lista de denúncias registradas</caption>
+          <thead>
+            <tr>
+              <th scope="col">Protocolo</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Registro</th>
+              <th scope="col">Status</th>
+              <th scope="col">Origem</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="reportsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <strong>Nenhuma denúncia encontrada</strong>
+        Ajuste os filtros ou limpe a busca para ver todos os registros.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="site-footer" id="siteFooter">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <div class="footer__brand">
+          <span class="brand__mark" aria-hidden="true" style="width:34px;height:34px;border-radius:9px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          Canal Seguro
+        </div>
+        <p style="font-size:.9062rem; max-width:34ch; margin:0">
+          Canal oficial de denúncias. Operado por comitê independente de ética e conformidade.
+        </p>
+      </div>
+
+      <div>
+        <h4>Navegação</h4>
+        <ul>
+          <li><a href="#/" data-scrollto="como-funciona">Como funciona</a></li>
+          <li><a href="#/" data-scrollto="garantias">Garantias</a></li>
+          <li><a href="#/denunciar">Fazer denúncia</a></li>
+          <li><a href="#/acompanhar">Acompanhar protocolo</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="#/" data-scrollto="duvidas">Perguntas frequentes</a></li>
+          <li><a href="#/admin/login">Área restrita</a></li>
+          <li><a href="#/" data-scrollto="duvidas">Política de Privacidade</a></li>
+          <li><a href="#/" data-scrollto="duvidas">LGPD</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© 2026 Canal Seguro de Denúncias. Todos os direitos reservados.</span>
+      <span>Protótipo de demonstração · dados não são armazenados em servidor</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ==================== MODAL DE DETALHE (ADMIN) ==================== -->
+<dialog id="reportModal" aria-labelledby="modalTitle">
+  <div class="modal__head">
+    <div>
+      <span class="modal__eyebrow">Detalhe da denúncia</span>
+      <h2 id="modalTitle">—</h2>
+    </div>
+    <button type="button" class="icon-btn" data-close aria-label="Fechar detalhes">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <div class="modal__body" id="modalContent"></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     UTILITÁRIOS
+     ============================================================ */
+  const $  = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+
+  const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+  const formatDate = (iso) => {
+    if (!iso) return '—';
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  };
+
+  const todayISO = () => {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+  };
+
+  const toastEl = $('#toast');
+  let toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 3400);
+  }
+
+  /* ============================================================
+     DADOS
+     ============================================================ */
+  const CATEGORIES = [
+    { key: 'assedio-moral', label: 'Assédio moral' },
+    { key: 'assedio-sexual', label: 'Assédio sexual' },
+    { key: 'fraude', label: 'Fraude ou corrupção' },
+    { key: 'discriminacao', label: 'Discriminação' },
+    { key: 'seguranca', label: 'Segurança do trabalho' },
+    { key: 'outro', label: 'Outro' }
+  ];
+  const catLabel = (key) => (CATEGORIES.find((c) => c.key === key) || {}).label || key;
+
+  const STATUS = {
+    recebida:  { label: 'Recebida',    cls: 'badge--neutral' },
+    analise:   { label: 'Em análise',  cls: 'badge--info' },
+    apuracao:  { label: 'Em apuração', cls: 'badge--warn' },
+    concluida: { label: 'Concluída',   cls: 'badge--success' },
+    arquivada: { label: 'Arquivada',   cls: 'badge--muted' }
+  };
+
+  const STATUS_DESC = {
+    recebida:  'Registro confirmado no canal seguro.',
+    analise:   'O comitê de ética está avaliando o relato.',
+    apuracao:  'Coleta de informações e entrevistas em andamento.',
+    concluida: 'Apuração concluída e medidas aplicadas.',
+    arquivada: 'Caso arquivado após análise preliminar.'
+  };
+
+  function timelineFor(status) {
+    if (status === 'arquivada') return ['recebida', 'analise', 'arquivada'];
+    return ['recebida', 'analise', 'apuracao', 'concluida'];
+  }
+
+  const SEED = [
+    {
+      protocol: 'DN-2026-7K4M2Q',
+      categoria: 'assedio-moral',
+      data: '2026-11-28',
+      updatedAt: '2026-12-05',
+      status: 'apuracao',
+      anonimo: true,
+      email: '',
+      local: 'Filial Recife — Logística',
+      envolvidos: 'Gestor do setor',
+      descricao: 'Relato de humilhações recorrentes em reuniões de equipe, com cobranças públicas e comentários depreciativos. Situação se repete há aproximadamente três meses.',
+      anexos: 2,
+      notes: [{ text: 'Entrevistas iniciais agendadas com a equipe do turno da manhã.', date: '2026-12-05', author: 'Comitê de Ética' }]
+    },
+    {
+      protocol: 'DN-2026-9B2XLP',
+      categoria: 'fraude',
+      data: '2026-12-01',
+      updatedAt: '2026-12-02',
+      status: 'analise',
+      anonimo: false,
+      email: 'canal.seguro@exemplo.com',
+      local: 'Matriz — Compras',
+      envolvidos: 'Fornecedor e analista de compras',
+      descricao: 'Suspeita de direcionamento em processo de compras, com especificações que favorecem um único fornecedor.',
+      anexos: 1,
+      notes: []
+    },
+    {
+      protocol: 'DN-2026-3QW8ZT',
+      categoria: 'assedio-sexual',
+      data: '2026-11-19',
+      updatedAt: '2026-11-29',
+      status: 'concluida',
+      anonimo: true,
+      email: '',
+      local: 'Filial São Paulo — Comercial',
+      envolvidos: 'Liderança de vendas',
+      descricao: 'Relato de comentários de cunho sexual em conversas privadas de trabalho e convites constrangedores.',
+      anexos: 0,
+      notes: [{ text: 'Medidas disciplinares aplicadas. Relato encerrado.', date: '2026-11-29', author: 'Comitê de Ética' }]
+    },
+    {
+      protocol: 'DN-2026-5RT6YU',
+      categoria: 'seguranca',
+      data: '2026-11-11',
+      updatedAt: '2026-11-14',
+      status: 'analise',
+      anonimo: true,
+      email: '',
+      local: 'Centro de Distribuição — Turno noturno',
+      envolvidos: 'Equipe de manutenção',
+      descricao: 'Empilhadeira operando sem revisão periódica e com sinalização sonora desativada.',
+      anexos: 3,
+      notes: []
+    },
+    {
+      protocol: 'DN-2026-1HG4NM',
+      categoria: 'discriminacao',
+      data: '2026-10-30',
+      updatedAt: '2026-11-20',
+      status: 'arquivada',
+      anonimo: true,
+      email: '',
+      local: 'Filial Curitiba',
+      envolvidos: 'Não informado',
+      descricao: 'Relato genérico sobre tratamento desigual, sem elementos que permitam identificar o contexto ou as pessoas envolvidas.',
+      anexos: 0,
+      notes: [{ text: 'Arquivado por insuficiência de informações. Denunciante orientado a reenviar com mais detalhes.', date: '2026-11-20', author: 'Comitê de Ética' }]
+    },
+    {
+      protocol: 'DN-2026-8MN2VC',
+      categoria: 'outro',
+      data: '2026-12-06',
+      updatedAt: '2026-12-06',
+      status: 'recebida',
+      anonimo: false,
+      email: 'relato.anonimo@exemplo.com',
+      local: 'Matriz — TI',
+      envolvidos: 'Equipe de infraestrutura',
+      descricao: 'Possível uso indevido de acessos privilegiados para consulta de dados de colaboradores.',
+      anexos: 1,
+      notes: []
+    }
+  ];
+
+  const STORE_KEY = 'cs_reports_v1';
+  let reports = loadReports();
+
+  function loadReports() {
+    try {
+      const raw = sessionStorage.getItem(STORE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* ignora */ }
+    return SEED.map((r) => ({ ...r, categoriaLabel: catLabel(r.categoria) }));
+  }
+
+  function saveReports() {
+    try { sessionStorage.setItem(STORE_KEY, JSON.stringify(reports)); } catch (e) { /* ignora */ }
+  }
+
+  /* ============================================================
+     ROTEADOR (hash)
+     ============================================================ */
+  const views      = $$('.view');
+  const siteHeader = $('#siteHeader');
+  const siteFooter = $('#siteFooter');
+  const BASE_TITLE = 'Canal Seguro de Denúncias';
+
+  let firstRender = true;
+  let pendingScroll = null;
+  let pendingTrackProtocol = '';
+
+  const isLoggedIn = () => sessionStorage.getItem('cs_admin') === '1';
+
+  function parsePath() {
+    const raw = location.hash.replace(/^#/, '');
+    return raw === '' ? '/' : raw;
+  }
+
+  function scrollToId(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 88;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+
+  function render() {
+    const path = parsePath();
+    let viewName;
+
+    if (path === '/' || path === '') {
+      viewName = 'home';
+    } else if (path === '/denunciar') {
+      viewName = 'denunciar';
+    } else if (path === '/acompanhar') {
+      viewName = 'acompanhar';
+    } else if (path === '/admin/login') {
+      if (isLoggedIn()) {
+        history.replaceState(null, '', '#/admin/painel');
+        viewName = 'admin-painel';
+      } else {
+        viewName = 'admin-login';
+      }
+    } else if (path === '/admin/painel') {
+      if (isLoggedIn()) {
+        viewName = 'admin-painel';
+      } else {
+        history.replaceState(null, '', '#/admin/login');
+        viewName = 'admin-login';
+      }
+    } else {
+      history.replaceState(null, '', '#/');
+      viewName = 'home';
+    }
+
+    views.forEach((v) => { v.hidden = v.dataset.view !== viewName; });
+
+    const adminArea = viewName.indexOf('admin') === 0;
+    siteHeader.hidden = adminArea;
+    siteFooter.hidden = adminArea;
+    document.body.classList.toggle('is-admin', adminArea);
+
+    const titles = {
+      home: 'Início',
+      denunciar: 'Registrar denúncia',
+      acompanhar: 'Acompanhar protocolo',
+      'admin-login': 'Acesso administrativo',
+      'admin-painel': 'Painel do comitê'
+    };
+    document.title = titles[viewName] + ' · ' + BASE_TITLE;
+
+    if (viewName === 'admin-painel') {
+      $('#adminUser').textContent = sessionStorage.getItem('cs_admin_email') || 'Comitê de Ética';
+      renderStats();
+      renderTable();
+    }
+
+    if (viewName === 'denunciar' && !$('#successPanel').hidden) {
+      resetReportForm();
+    }
+
+    if (viewName === 'acompanhar' && pendingTrackProtocol) {
+      const input = $('#protocolo');
+      input.value = pendingTrackProtocol;
+      pendingTrackProtocol = '';
+      setTimeout(() => $('#trackForm').requestSubmit(), 120);
+    }
+
+    const active = views.find((v) => !v.hidden);
+    if (active) {
+      const h = active.querySelector('h1');
+      if (h) h.setAttribute('tabindex', '-1');
+      if (!firstRender) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        if (h) setTimeout(() => h.focus({ preventScroll: true }), 0);
+      }
+    }
+    firstRender = false;
+
+    if (pendingScroll) {
+      const id = pendingScroll;
+      pendingScroll = null;
+      setTimeout(() => scrollToId(id), 90);
+    }
+
+    closeMobileNav();
+  }
+
+  window.addEventListener('hashchange', render);
+  if (!location.hash) history.replaceState(null, '', '#/');
+  render();
+
+  /* Links que rolam para seções da home */
+  $$('[data-scrollto]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = link.dataset.scrollto;
+      if (parsePath() !== '/') {
+        pendingScroll = id;
+        location.hash = '#/';
+      } else {
+        scrollToId(id);
+      }
+    });
+  });
+
+  /* ---------- Menu mobile ---------- */
+  const navToggle = $('#navToggle');
+  const mobileNav = $('#mobileNav');
+
+  function closeMobileNav() {
+    if (!mobileNav) return;
+    mobileNav.hidden = true;
+    navToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  navToggle.addEventListener('click', () => {
+    const open = navToggle.getAttribute('aria-expanded') === 'true';
+    navToggle.setAttribute('aria-expanded', String(!open));
+    mobileNav.hidden = open;
+  });
+
+  mobileNav.addEventListener('click', (e) => {
+    if (e.target.closest('a')) closeMobileNav();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !mobileNav.hidden) {
+      closeMobileNav();
+      navToggle.focus();
+    }
+  });
+
+  /* ============================================================
+     FORMULÁRIO DE DENÚNCIA (WIZARD)
+     ============================================================ */
+  const form        = $('#reportForm');
+  const steps       = $$('.step', form);
+  const stepItems   = $$('.steps li');
+  const progressEl  = $('.progress');
+  const progressFill = progressEl.querySelector('span');
+  const live        = $('#form-live');
+  const btnBack     = $('#btnBack');
+  const btnNext     = $('#btnNext');
+  const btnSubmit   = $('#btnSubmit');
+  const successPanel = $('#successPanel');
+  const summaryEl   = $('#summary');
+  const descricao   = $('#descricao');
+  const counter     = $('#descricao-counter');
+  const emailField  = $('#email-field');
+  const anexos      = $('#anexos');
+  const fileList    = $('#file-list');
+
+  const STEP_TITLES = ['Categoria', 'Detalhes', 'Evidências', 'Contato', 'Revisão'];
+  let currentStep = 0;
+  let generatedProtocol = '';
+
+  function renderStep(moveFocus) {
+    steps.forEach((s, i) => { s.hidden = i !== currentStep; });
+
+    stepItems.forEach((li, i) => {
+      li.classList.toggle('is-active', i === currentStep);
+      li.classList.toggle('is-done', i < currentStep);
+      if (i === currentStep) li.setAttribute('aria-current', 'step');
+      else li.removeAttribute('aria-current');
+    });
+
+    const pct = ((currentStep + 1) / steps.length) * 100;
+    progressFill.style.width = pct + '%';
+    progressEl.setAttribute('aria-valuenow', currentStep + 1);
+    progressEl.setAttribute('aria-valuetext', `Etapa ${currentStep + 1} de ${steps.length}: ${STEP_TITLES[currentStep]}`);
+
+    live.textContent = `Etapa ${currentStep + 1} de ${steps.length}: ${STEP_TITLES[currentStep]}`;
+
+    btnBack.hidden   = currentStep === 0;
+    btnNext.hidden   = currentStep === steps.length - 1;
+    btnSubmit.hidden = currentStep !== steps.length - 1;
+
+    if (moveFocus) {
+      const heading = steps[currentStep].querySelector('h3');
+      if (heading) heading.focus({ preventScroll: true });
+      steps[currentStep].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+
+  function showError(id, show) {
+    const el = document.getElementById(id);
+    if (el) el.hidden = !show;
+    return !show;
+  }
+
+  function validateStep(index) {
+    if (index === 0) {
+      const cat = form.querySelector('input[name="categoria"]:checked');
+      const ok = !!cat;
+      showError('err-categoria', !ok);
+      if (!ok) form.querySelector('input[name="categoria"]').focus();
+      return ok;
+    }
+
+    if (index === 1) {
+      const ok = descricao.value.trim().length >= 20;
+      descricao.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      showError('err-descricao', !ok);
+      if (!ok) descricao.focus();
+      return ok;
+    }
+
+    if (index === 2) return true;
+
+    if (index === 3) {
+      const pref = form.querySelector('input[name="contato"]:checked').value;
+      const email = $('#email');
+      if (pref === 'sim') {
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+        email.setAttribute('aria-invalid', ok ? 'false' : 'true');
+        showError('err-email', !ok);
+        if (!ok) email.focus();
+        return ok;
+      }
+      email.setAttribute('aria-invalid', 'false');
+      showError('err-email', false);
+      return true;
+    }
+
+    if (index === 4) {
+      const c = $('#confirmo');
+      const ok = c.checked;
+      showError('err-confirmo', !ok);
+      if (!ok) c.focus();
+      return ok;
+    }
+
+    return true;
+  }
+
+  btnNext.addEventListener('click', () => {
+    if (!validateStep(currentStep)) return;
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      if (currentStep === 4) buildSummary();
+      renderStep(true);
+    }
+  });
+
+  btnBack.addEventListener('click', () => {
+    if (currentStep > 0) {
+      currentStep--;
+      renderStep(true);
+    }
+  });
+
+  form.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    if (e.target.tagName === 'TEXTAREA') return;
+    if (e.target.type === 'checkbox' || e.target.type === 'radio') return;
+    if (currentStep < steps.length - 1) {
+      e.preventDefault();
+      btnNext.click();
+    }
+  });
+
+  descricao.addEventListener('input', () => {
+    const n = descricao.value.trim().length;
+    counter.textContent = `${n} caractere${n === 1 ? '' : 's'}`;
+    counter.classList.toggle('is-low', n > 0 && n < 20);
+    if (n >= 20) {
+      descricao.setAttribute('aria-invalid', 'false');
+      showError('err-descricao', false);
+    }
+  });
+
+  form.querySelectorAll('input[name="contato"]').forEach((r) => {
+    r.addEventListener('change', () => {
+      const wants = form.querySelector('input[name="contato"]:checked').value === 'sim';
+      emailField.hidden = !wants;
+      if (wants) {
+        $('#email').focus();
+      } else {
+        showError('err-email', false);
+        $('#email').setAttribute('aria-invalid', 'false');
+      }
+    });
+  });
+
+  anexos.addEventListener('change', () => {
+    fileList.innerHTML = '';
+    Array.from(anexos.files).forEach((f) => {
+      const li = document.createElement('li');
+      const size = (f.size / 1024 / 1024).toFixed(2);
+      li.textContent = `${f.name} — ${size} MB`;
+      fileList.appendChild(li);
+    });
+  });
+
+  function buildSummary() {
+    const cat  = form.querySelector('input[name="categoria"]:checked');
+    const cont = form.querySelector('input[name="contato"]:checked');
+
+    const rows = [
+      ['Categoria', cat ? cat.dataset.label : '—'],
+      ['Descrição', descricao.value.trim() || '—'],
+      ['Local / unidade', $('#local').value.trim() || 'Não informado'],
+      ['Data aproximada', $('#data').value || 'Não informada'],
+      ['Envolvidos', $('#envolvidos').value.trim() || 'Não informado'],
+      ['Anexos', anexos.files.length ? `${anexos.files.length} arquivo(s)` : 'Nenhum'],
+      ['Contato', cont.value === 'sim'
+        ? `Retorno por e-mail (${$('#email').value.trim()})`
+        : 'Anonimato total']
+    ];
+
+    summaryEl.innerHTML = rows
+      .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`)
+      .join('');
+  }
+
+  function generateProtocol() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    const bytes = new Uint8Array(6);
+    (window.crypto || window.msCrypto).getRandomValues(bytes);
+    for (let i = 0; i < 6; i++) code += chars[bytes[i] % chars.length];
+    return `DN-${new Date().getFullYear()}-${code}`;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validateStep(4)) return;
+
+    const cat = form.querySelector('input[name="categoria"]:checked');
+    const pref = form.querySelector('input[name="contato"]:checked').value;
+    const protocol = generateProtocol();
+
+    reports.unshift({
+      protocol,
+      categoria: cat.value,
+      categoriaLabel: cat.dataset.label,
+      data: todayISO(),
+      updatedAt: todayISO(),
+      status: 'recebida',
+      anonimo: pref !== 'sim',
+      email: pref === 'sim' ? $('#email').value.trim() : '',
+      local: $('#local').value.trim(),
+      envolvidos: $('#envolvidos').value.trim(),
+      descricao: descricao.value.trim(),
+      anexos: anexos.files.length,
+      notes: []
+    });
+    saveReports();
+
+    generatedProtocol = protocol;
+    $('#protocolValue').textContent = protocol;
+
+    form.hidden = true;
+    successPanel.hidden = false;
+    $('#success-title').focus();
+    successPanel.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+
+  function resetReportForm() {
+    form.reset();
+    fileList.innerHTML = '';
+    emailField.hidden = true;
+    counter.textContent = '0 caracteres';
+    counter.classList.remove('is-low');
+    descricao.setAttribute('aria-invalid', 'false');
+    ['err-categoria', 'err-descricao', 'err-email', 'err-confirmo'].forEach((id) => showError(id, false));
+    currentStep = 0;
+    renderStep(false);
+    successPanel.hidden = true;
+    form.hidden = false;
+  }
+
+  $('#btnCopy').addEventListener('click', async () => {
+    const copyLive = $('#copy-live');
+    try {
+      await navigator.clipboard.writeText(generatedProtocol);
+      copyLive.textContent = 'Protocolo copiado para a área de transferência.';
+      toast('Protocolo copiado.');
+    } catch (err) {
+      copyLive.textContent = 'Não foi possível copiar automaticamente. Selecione o texto manualmente.';
+    }
+  });
+
+  $('#btnDownload').addEventListener('click', () => {
+    const conteudo = [
+      'COMPROVANTE DE REGISTRO DE DENÚNCIA',
+      '====================================',
+      '',
+      `Protocolo: ${generatedProtocol}`,
+      `Data/Hora: ${new Date().toLocaleString('pt-BR')}`,
+      '',
+      'Guarde este comprovante. Ele é a única forma de consultar',
+      'o andamento do seu caso. Por questões de anonimato, não é',
+      'possível recuperar o protocolo posteriormente.',
+      '',
+      'Canal Seguro de Denúncias'
+    ].join('\n');
+
+    const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `comprovante-${generatedProtocol}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('Comprovante baixado.');
+  });
+
+  $('#btnTrackNow').addEventListener('click', () => {
+    pendingTrackProtocol = generatedProtocol;
+    location.hash = '#/acompanhar';
+  });
+
+  $('#btnNew').addEventListener('click', () => {
+    resetReportForm();
+    renderStep(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ============================================================
+     ACOMPANHAMENTO PÚBLICO
+     ============================================================ */
+  const trackForm  = $('#trackForm');
+  const trackInput = $('#protocolo');
+  const trackError = $('#track-error');
+  const trackResult = $('#trackResult');
+
+  trackForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const value = trackInput.value.trim().toUpperCase();
+    const valid = /^DN-\d{4}-[A-Z0-9]{6}$/.test(value);
+
+    if (!valid) {
+      trackResult.hidden = true;
+      trackError.hidden = false;
+      $('#track-error-text').textContent = 'Formato inválido. Use o padrão DN-2026-XXXXXX.';
+      trackInput.setAttribute('aria-invalid', 'true');
+      trackInput.focus();
+      return;
+    }
+
+    const report = reports.find((r) => r.protocol === value);
+    if (!report) {
+      trackResult.hidden = true;
+      trackError.hidden = false;
+      $('#track-error-text').textContent = 'Protocolo não encontrado. Confira os caracteres e tente novamente.';
+      trackInput.setAttribute('aria-invalid', 'true');
+      trackInput.focus();
+      return;
+    }
+
+    trackError.hidden = true;
+    trackInput.setAttribute('aria-invalid', 'false');
+    renderTrackResult(report);
+  });
+
+  function renderTrackResult(report) {
+    const st = STATUS[report.status] || STATUS.recebida;
+    $('#trackStatus').textContent = `Status: ${st.label}`;
+    $('#trackBadge').textContent = st.label;
+    $('#trackBadge').className = `badge ${st.cls}`;
+    $('#trackMeta').textContent = `Registrado em ${formatDate(report.data)} · Última atualização ${formatDate(report.updatedAt || report.data)}`;
+
+    const order = timelineFor(report.status);
+    const idx = order.indexOf(report.status);
+
+    $('#trackTimeline').innerHTML = order.map((key, i) => {
+      const s = STATUS[key];
+      let cls = '';
+      if (i < idx) cls = 'done';
+      else if (i === idx) cls = 'current';
+      const meta = cls === 'current' ? STATUS_DESC[key] : (i < idx ? 'Etapa concluída.' : 'Aguardando.');
+      return `<li class="${cls}">
+        <span class="marker" aria-hidden="true"></span>
+        <span class="tl-title">${escapeHtml(s.label)}</span>
+        <span class="tl-meta">${escapeHtml(meta)}</span>
+      </li>`;
+    }).join('');
+
+    trackResult.hidden = false;
+    trackResult.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  /* ============================================================
+     ADMIN — LOGIN
+     ============================================================ */
+  const loginForm   = $('#loginForm');
+  const loginError  = $('#loginError');
+  const loginErrorText = $('#loginErrorText');
+  const togglePassword = $('#togglePassword');
+
+  togglePassword.addEventListener('click', () => {
+    const input = $('#loginPassword');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    togglePassword.textContent = show ? 'Ocultar' : 'Mostrar';
+    togglePassword.setAttribute('aria-pressed', String(show));
+    input.focus();
+  });
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = $('#loginEmail').value.trim().toLowerCase();
+    const pass  = $('#loginPassword').value;
+
+    loginError.hidden = true;
+
+    if (!email || !pass) {
+      loginErrorText.textContent = 'Informe e-mail e senha para continuar.';
+      loginError.hidden = false;
+      (!email ? $('#loginEmail') : $('#loginPassword')).focus();
+      return;
+    }
+
+    if (email === 'comite@empresa.com' && pass === 'demo1234') {
+      sessionStorage.setItem('cs_admin', '1');
+      sessionStorage.setItem('cs_admin_email', email);
+      location.hash = '#/admin/painel';
+      toast('Bem-vindo ao painel do comitê.');
+    } else {
+      loginErrorText.textContent = 'Credenciais inválidas. Verifique e tente novamente.';
+      loginError.hidden = false;
+      $('#loginPassword').focus();
+    }
+  });
+
+  loginForm.addEventListener('input', () => { loginError.hidden = true; });
+
+  $('#btnLogout').addEventListener('click', () => {
+    sessionStorage.removeItem('cs_admin');
+    sessionStorage.removeItem('cs_admin_email');
+    location.hash = '#/admin/login';
+    toast('Sessão encerrada.');
+  });
+
+  /* ============================================================
+     ADMIN — PAINEL
+     ============================================================ */
+  const statGrid    = $('#statGrid');
+  const reportsBody = $('#reportsBody');
+  const tableWrap   = $('#tableWrap');
+  const emptyState  = $('#emptyState');
+  const resultsCount = $('#resultsCount');
+
+  const filterSearch   = $('#filterSearch');
+  const filterStatus   = $('#filterStatus');
+  const filterCategory = $('#filterCategory');
+
+  /* Popula filtros */
+  Object.entries(STATUS).forEach(([key, s]) => {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = s.label;
+    filterStatus.appendChild(opt);
+  });
+  CATEGORIES.forEach((c) => {
+    const opt = document.createElement('option');
+    opt.value = c.key;
+    opt.textContent = c.label;
+    filterCategory.appendChild(opt);
+  });
+
+  function renderStats() {
+    const total = reports.length;
+    const analise = reports.filter((r) => r.status === 'analise').length;
+    const apuracao = reports.filter((r) => r.status === 'apuracao').length;
+    const concluidas = reports.filter((r) => r.status === 'concluida').length;
+    const anonimas = reports.filter((r) => r.anonimo).length;
+
+    const stats = [
+      { label: 'Total de denúncias', value: total },
+      { label: 'Em análise', value: analise },
+      { label: 'Em apuração', value: apuracao },
+      { label: 'Concluídas', value: concluidas },
+      { label: 'Anônimas', value: anonimas, accent: true }
+    ];
+
+    statGrid.innerHTML = stats.map((s) => `
+      <div class="stat${s.accent ? ' stat--accent' : ''}">
+        <span class="stat__label">${escapeHtml(s.label)}</span>
+        <strong class="stat__value">${s.value}</strong>
+      </div>
+    `).join('');
+  }
+
+  function getFilteredReports() {
+    const q = filterSearch.value.trim().toLowerCase();
+    const st = filterStatus.value;
+    const cat = filterCategory.value;
+
+    return reports
+      .slice()
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''))
+      .filter((r) => {
+        if (st && r.status !== st) return false;
+        if (cat && r.categoria !== cat) return false;
+        if (q) {
+          const haystack = [r.protocol, catLabel(r.categoria), r.local, r.envolvidos]
+            .join(' ').toLowerCase();
+          if (haystack.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+  }
+
+  function renderTable() {
+    const list = getFilteredReports();
+
+    reportsBody.innerHTML = list.map((r) => {
+      const st = STATUS[r.status] || STATUS.recebida;
+      return `<tr>
+        <td data-label="Protocolo"><span class="mono">${escapeHtml(r.protocol)}</span></td>
+        <td data-label="Categoria">${escapeHtml(catLabel(r.categoria))}</td>
+        <td data-label="Registro">${formatDate(r.data)}</td>
+        <td data-label="Status"><span class="badge ${st.cls}">${escapeHtml(st.label)}</span></td>
+        <td data-label="Origem">${r.anonimo ? 'Anônima' : 'Com contato'}</td>
+        <td data-label="Ações">
+          <button type="button" class="btn btn--ghost btn--sm" data-view-report="${escapeHtml(r.protocol)}">Analisar</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    const hasRows = list.length > 0;
+    tableWrap.hidden = !hasRows;
+    emptyState.hidden = hasRows;
+
+    resultsCount.textContent = hasRows
+      ? `Mostrando ${list.length} de ${reports.length} denúncia(s).`
+      : `Nenhum resultado para os filtros aplicados.`;
+  }
+
+  [filterSearch, filterStatus, filterCategory].forEach((el) => {
+    el.addEventListener('input', renderTable);
+    el.addEventListener('change', renderTable);
+  });
+
+  $('#btnClearFilters').addEventListener('click', () => {
+    filterSearch.value = '';
+    filterStatus.value = '';
+    filterCategory.value = '';
+    renderTable();
+    filterSearch.focus();
+  });
+
+  reportsBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-view-report]');
+    if (!btn) return;
+    openReport(btn.dataset.viewReport);
+  });
+
+  /* ---------- Modal ---------- */
+  const dialog = $('#reportModal');
+  const modalContent = $('#modalContent');
+  const modalTitle = $('#modalTitle');
+  let lastFocused = null;
+
+  function openReport(protocol) {
+    const report = reports.find((r) => r.protocol === protocol);
+    if (!report) return;
+    lastFocused = document.activeElement;
+    renderModal(report);
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    setTimeout(() => {
+      const closeBtn = dialog.querySelector('[data-close]');
+      if (closeBtn) closeBtn.focus();
+    }, 0);
+  }
+
+  function closeDialog() {
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  }
+
+  dialog.addEventListener('close', () => {
+    if (lastFocused && document.contains(lastFocused)) lastFocused.focus();
+  });
+
+  dialog.addEventListener('cancel', () => {
+    /* fechamento nativo via Esc */
+  });
+
+  function renderModal(report) {
+    const st = STATUS[report.status] || STATUS.recebida;
+    const order = timelineFor(report.status);
+    const idx = order.indexOf(report.status);
+
+    modalTitle.textContent = `Denúncia ${report.protocol}`;
+
+    const timelineHtml = order.map((key, i) => {
+      const s = STATUS[key];
+      let cls = '';
+      if (i < idx) cls = 'done';
+      else if (i === idx) cls = 'current';
+      const meta = cls === 'current' ? STATUS_DESC[key] : (i < idx ? 'Etapa concluída.' : 'Aguardando.');
+      return `<li class="${cls}">
+        <span class="marker" aria-hidden="true"></span>
+        <span class="tl-title">${escapeHtml(s.label)}</span>
+        <span class="tl-meta">${escapeHtml(meta)}</span>
+      </li>`;
+    }).join('');
+
+    const notesHtml = report.notes && report.notes.length
+      ? `<ul class="notes-list">${report.notes.map((n) => `
+          <li>
+            ${escapeHtml(n.text)}
+            <span class="note-meta">${escapeHtml(n.author || 'Comitê')} · ${formatDate(n.date)}</span>
+          </li>`).join('')}</ul>`
+      : `<p class="notes-empty">Nenhuma nota interna registrada.</p>`;
+
+    const statusOptions = Object.entries(STATUS).map(([key, s]) =>
+      `<option value="${key}"${key === report.status ? ' selected' : ''}>${escapeHtml(s.label)}</option>`
+    ).join('');
+
+    modalContent.innerHTML = `
+      <dl class="modal-meta">
+        <div><dt>Status atual</dt><dd><span class="badge ${st.cls}">${escapeHtml(st.label)}</span></dd></div>
+        <div><dt>Categoria</dt><dd>${escapeHtml(catLabel(report.categoria))}</dd></div>
+        <div><dt>Registro</dt><dd>${formatDate(report.data)}</dd></div>
+        <div><dt>Última atualização</dt><dd>${formatDate(report.updatedAt || report.data)}</dd></div>
+        <div><dt>Origem</dt><dd>${report.anonimo ? 'Anônima' : 'Com contato'}</dd></div>
+        <div><dt>E-mail de retorno</dt><dd>${report.email ? escapeHtml(report.email) : 'Não informado'}</dd></div>
+        <div><dt>Local / unidade</dt><dd>${escapeHtml(report.local || 'Não informado')}</dd></div>
+        <div><dt>Envolvidos</dt><dd>${escapeHtml(report.envolvidos || 'Não informado')}</dd></div>
+        <div><dt>Anexos</dt><dd>${report.anexos || 0} arquivo(s)</dd></div>
+      </dl>
+
+      <div class="modal-block">
+        <h3>Relato</h3>
+        <div class="modal-quote">${escapeHtml(report.descricao)}</div>
+      </div>
+
+      <div class="modal-block">
+        <h3>Linha do tempo</h3>
+        <ol class="timeline">${timelineHtml}</ol>
+      </div>
+
+      <div class="modal-block">
+        <h3>Atualizar status</h3>
+        <div class="inline-form">
+          <div class="field">
+            <label class="sr-only" for="modalStatus">Novo status</label>
+            <select id="modalStatus">${statusOptions}</select>
+          </div>
+          <button type="button" class="btn btn--dark" data-save-status="${escapeHtml(report.protocol)}">Salvar status</button>
+        </div>
+      </div>
+
+      <div class="modal-block">
+        <h3>Notas internas</h3>
+        ${notesHtml}
+        <div class="field">
+          <label class="sr-only" for="modalNote">Nova nota interna</label>
+          <textarea id="modalNote" rows="3" placeholder="Registre providências, entrevistas ou observações internas."></textarea>
+        </div>
+        <button type="button" class="btn btn--ghost" data-add-note="${escapeHtml(report.protocol)}">Adicionar nota</button>
+      </div>
+    `;
+  }
+
+  dialog.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) {
+      closeDialog();
+      return;
+    }
+
+    const saveBtn = e.target.closest('[data-save-status]');
+    if (saveBtn) {
+      const protocol = saveBtn.dataset.saveStatus;
+      const report = reports.find((r) => r.protocol === protocol);
+      if (!report) return;
+      const newStatus = $('#modalStatus').value;
+      if (newStatus === report.status) {
+        toast('O status já é este.');
+        return;
+      }
+      report.status = newStatus;
+      report.updatedAt = todayISO();
+      saveReports();
+      renderModal(report);
+      renderStats();
+      renderTable();
+      toast('Status atualizado com sucesso.');
+      return;
+    }
+
+    const noteBtn = e.target.closest('[data-add-note]');
+    if (noteBtn) {
+      const protocol = noteBtn.dataset.addNote;
+      const report = reports.find((r) => r.protocol === protocol);
+      if (!report) return;
+      const textarea = $('#modalNote');
+      const text = textarea.value.trim();
+      if (!text) {
+        toast('Digite uma nota antes de adicionar.');
+        textarea.focus();
+        return;
+      }
+      report.notes = report.notes || [];
+      report.notes.push({
+        text,
+        date: todayISO(),
+        author: sessionStorage.getItem('cs_admin_email') || 'Comitê de Ética'
+      });
+      report.updatedAt = todayISO();
+      saveReports();
+      renderModal(report);
+      renderTable();
+      toast('Nota interna adicionada.');
+    }
+  });
+
+})();
+</script>
+</body>
+</html>

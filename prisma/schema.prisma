@@ -1,0 +1,225 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AdminUser {
+  id                  String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                String                   @db.VarChar(160)
+  email               String                   @unique @db.VarChar(255)
+  passwordHash        String                   @map("password_hash") @db.VarChar(255)
+  mustChangePassword  Boolean                  @default(true) @map("must_change_password")
+  passwordChangedAt   DateTime?                @map("password_changed_at") @db.Timestamptz(3)
+  failedLoginAttempts Int                      @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime?                @map("locked_until") @db.Timestamptz(3)
+  role                AdminRole                @default(ANALYST)
+  status              AdminStatus              @default(INVITED)
+  lastLoginAt         DateTime?                @map("last_login_at") @db.Timestamptz(3)
+  createdAt           DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime                 @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  invitationsAccepted AdminInvitation[]        @relation("InvitationAcceptor")
+  invitationsSent     AdminInvitation[]        @relation("InvitationSender")
+  sessions            AdminSession[]
+  auditLogs           AuditLog[]
+  messages            ComplaintMessage[]
+  statusChanges       ComplaintStatusHistory[]
+  assignedComplaints  Complaint[]              @relation("ComplaintAssignee")
+
+  @@index([status])
+  @@map("admin_users")
+}
+
+model AdminSession {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  adminId          String    @map("admin_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.VarChar(255)
+  ipAddress        String?   @map("ip_address") @db.Inet
+  userAgent        String?   @map("user_agent")
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  admin            AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+model AdminInvitation {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String     @db.VarChar(255)
+  role         AdminRole  @default(ANALYST)
+  tokenHash    String     @unique @map("token_hash") @db.VarChar(255)
+  invitedById  String     @map("invited_by_id") @db.Uuid
+  acceptedById String?    @map("accepted_by_id") @db.Uuid
+  expiresAt    DateTime   @map("expires_at") @db.Timestamptz(3)
+  acceptedAt   DateTime?  @map("accepted_at") @db.Timestamptz(3)
+  revokedAt    DateTime?  @map("revoked_at") @db.Timestamptz(3)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  acceptedBy   AdminUser? @relation("InvitationAcceptor", fields: [acceptedById], references: [id], onUpdate: NoAction)
+  invitedBy    AdminUser  @relation("InvitationSender", fields: [invitedById], references: [id], onUpdate: NoAction)
+
+  @@index([email])
+  @@index([expiresAt])
+  @@map("admin_invitations")
+}
+
+model Complaint {
+  id                 String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  protocol           String                   @unique @db.VarChar(32)
+  accessPasswordHash String                   @map("access_password_hash") @db.VarChar(255)
+  isAnonymous        Boolean                  @default(true) @map("is_anonymous")
+  contact            String?                  @db.VarChar(255)
+  category           ComplaintCategory
+  relationship       ReporterRelationship
+  occurrenceDate     DateTime?                @map("occurrence_date") @db.Date
+  location           String?                  @db.VarChar(255)
+  involvedPeople     String?                  @map("involved_people")
+  description        String
+  witnesses          String?
+  status             ComplaintStatus          @default(RECEIVED)
+  priority           ComplaintPriority        @default(MEDIUM)
+  assignedAdminId    String?                  @map("assigned_admin_id") @db.Uuid
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                 @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  closedAt           DateTime?                @map("closed_at") @db.Timestamptz(3)
+  attachments        ComplaintAttachment[]
+  messages           ComplaintMessage[]
+  statusHistory      ComplaintStatusHistory[]
+  assignedAdmin      AdminUser?               @relation("ComplaintAssignee", fields: [assignedAdminId], references: [id], onUpdate: NoAction)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([priority])
+  @@index([assignedAdminId])
+  @@index([category])
+  @@map("complaints")
+}
+
+model ComplaintAttachment {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  complaintId String    @map("complaint_id") @db.Uuid
+  fileName    String    @map("file_name") @db.VarChar(255)
+  storageKey  String    @unique @map("storage_key") @db.VarChar(512)
+  mimeType    String    @map("mime_type") @db.VarChar(120)
+  sizeBytes   BigInt    @map("size_bytes")
+  checksum    String?   @db.VarChar(128)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([complaintId])
+  @@map("complaint_attachments")
+}
+
+model ComplaintMessage {
+  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  complaintId       String     @map("complaint_id") @db.Uuid
+  authorAdminId     String?    @map("author_admin_id") @db.Uuid
+  content           String
+  visibleToReporter Boolean    @default(true) @map("visible_to_reporter")
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  authorAdmin       AdminUser? @relation(fields: [authorAdminId], references: [id], onUpdate: NoAction)
+  complaint         Complaint  @relation(fields: [complaintId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_messages")
+}
+
+model ComplaintStatusHistory {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  complaintId       String           @map("complaint_id") @db.Uuid
+  previousStatus    ComplaintStatus? @map("previous_status")
+  newStatus         ComplaintStatus  @map("new_status")
+  note              String?
+  visibleToReporter Boolean          @default(true) @map("visible_to_reporter")
+  changedById       String?          @map("changed_by_id") @db.Uuid
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  changedBy         AdminUser?       @relation(fields: [changedById], references: [id], onUpdate: NoAction)
+  complaint         Complaint        @relation(fields: [complaintId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_status_history")
+}
+
+model AuditLog {
+  id         BigInt     @id @default(autoincrement())
+  actorId    String?    @map("actor_id") @db.Uuid
+  action     String     @db.VarChar(120)
+  entityType String     @map("entity_type") @db.VarChar(80)
+  entityId   String?    @map("entity_id") @db.VarChar(120)
+  metadata   Json?
+  ipAddress  String?    @map("ip_address") @db.Inet
+  userAgent  String?    @map("user_agent")
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor      AdminUser? @relation(fields: [actorId], references: [id], onUpdate: NoAction)
+
+  @@index([actorId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@index([entityType, entityId], map: "audit_logs_entity_idx")
+  @@map("audit_logs")
+}
+
+enum AdminRole {
+  SUPER_ADMIN @map("super_admin")
+  ADMIN       @map("admin")
+  ANALYST     @map("analyst")
+  AUDITOR     @map("auditor")
+
+  @@map("admin_role")
+}
+
+enum AdminStatus {
+  INVITED  @map("invited")
+  ACTIVE   @map("active")
+  INACTIVE @map("inactive")
+  BLOCKED  @map("blocked")
+
+  @@map("admin_status")
+}
+
+enum ComplaintCategory {
+  MORAL_HARASSMENT     @map("moral_harassment")
+  SEXUAL_HARASSMENT    @map("sexual_harassment")
+  FRAUD_OR_CORRUPTION  @map("fraud_or_corruption")
+  DISCRIMINATION       @map("discrimination")
+  CONFLICT_OF_INTEREST @map("conflict_of_interest")
+  POLICY_VIOLATION     @map("policy_violation")
+  OTHER                @map("other")
+
+  @@map("complaint_category")
+}
+
+enum ReporterRelationship {
+  EMPLOYEE        @map("employee")
+  FORMER_EMPLOYEE @map("former_employee")
+  SUPPLIER        @map("supplier")
+  CUSTOMER        @map("customer")
+  THIRD_PARTY     @map("third_party")
+  NOT_INFORMED    @map("not_informed")
+
+  @@map("reporter_relationship")
+}
+
+enum ComplaintStatus {
+  RECEIVED      @map("received")
+  TRIAGE        @map("triage")
+  IN_ANALYSIS   @map("in_analysis")
+  WAITING_INFO  @map("waiting_info")
+  INVESTIGATING @map("investigating")
+  CONCLUDED     @map("concluded")
+  ARCHIVED      @map("archived")
+
+  @@map("complaint_status")
+}
+
+enum ComplaintPriority {
+  LOW      @map("low")
+  MEDIUM   @map("medium")
+  HIGH     @map("high")
+  CRITICAL @map("critical")
+
+  @@map("complaint_priority")
+}
