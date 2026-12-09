@@ -72,7 +72,7 @@ export default function Home() {
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:justify-self-end">
-            <div className="absolute -inset-4 rotate-2 rounded-[28px] border border-white/10 bg-white/5" />
+            <div className="glass-card-backdrop pointer-events-none absolute -inset-4 rounded-[28px] border border-white/15 bg-white/10 shadow-[0_0_15px_-20px_rgba(0,0,0)] backdrop-blur-md" />
             <div className="relative rounded-3xl bg-white p-7 text-[#14213d] shadow-2xl sm:p-9">
               <div className="flex items-center gap-4 border-b border-slate-100 pb-6">
                 <span className="grid size-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">

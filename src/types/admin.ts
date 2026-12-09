@@ -64,5 +64,6 @@ export type DashboardSection = "Visão geral" | "Denúncias" | "Administradores"
 
 export type NavItem = {
   id: DashboardSection;
+  href: string;
   icon: LucideIcon;
 };

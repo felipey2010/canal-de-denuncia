@@ -6,8 +6,8 @@ import { apiRequest } from "@/lib/api-client";
 import type { AdminUser, DashboardData, DashboardSection, NavItem } from "@/types/admin";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardList, FileClock, LayoutDashboard, Users } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 export type AdminDashboardContextValue = {
@@ -15,7 +15,6 @@ export type AdminDashboardContextValue = {
   setUser: (user: AdminUser | null) => void;
   refreshUser: () => Promise<AdminUser | null>;
   activeSection: DashboardSection;
-  setActiveSection: (section: DashboardSection) => void;
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
   searchQuery: string;
@@ -32,6 +31,13 @@ export type AdminDashboardContextValue = {
   isLoggingOut: boolean;
 };
 
+function getSectionFromPathname(pathname: string): DashboardSection {
+  if (pathname.startsWith(ROUTES.adminComplaints)) return "Denúncias";
+  if (pathname.startsWith(ROUTES.adminUsers)) return "Administradores";
+  if (pathname.startsWith(ROUTES.adminAudit)) return "Auditoria";
+  return "Visão geral";
+}
+
 const AdminDashboardContext = createContext<AdminDashboardContextValue | null>(null);
 
 export function AdminDashboardProvider({
@@ -42,10 +48,10 @@ export function AdminDashboardProvider({
   initialUser?: AdminUser | null;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const [user, setUser] = useState<AdminUser | null>(initialUser);
   const [prevInitialUser, setPrevInitialUser] = useState<AdminUser | null>(initialUser);
-  const [activeSection, setActiveSection] = useState<DashboardSection>("Visão geral");
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -58,6 +64,17 @@ export function AdminDashboardProvider({
     setUser(initialUser);
   }
 
+  useEffect(() => {
+    if (!user && pathname !== ROUTES.adminLogin) {
+      router.replace(ROUTES.adminLogin);
+      return;
+    }
+
+    if (user?.mustChangePassword && pathname !== ROUTES.adminChangePassword && pathname !== ROUTES.adminLogin) {
+      router.replace(ROUTES.adminChangePassword);
+    }
+  }, [user, pathname, router]);
+
   const refreshUser = useCallback(async (): Promise<AdminUser | null> => {
     try {
       const body = await apiRequest<{ data: AdminUser }>(API_ROUTES.auth.me);
@@ -69,15 +86,16 @@ export function AdminDashboardProvider({
     }
   }, []);
 
+  const activeSection = getSectionFromPathname(pathname);
   const canManageAdmins = user?.role === "super_admin" || user?.role === "admin";
   const canViewAudit = canManageAdmins || user?.role === "auditor";
 
   const navItems = useMemo<NavItem[]>(
     () => [
-      { id: "Visão geral", icon: LayoutDashboard },
-      { id: "Denúncias", icon: ClipboardList },
-      ...(canManageAdmins ? [{ id: "Administradores" as const, icon: Users }] : []),
-      ...(canViewAudit ? [{ id: "Auditoria" as const, icon: FileClock }] : []),
+      { id: "Visão geral", href: ROUTES.admin, icon: LayoutDashboard },
+      { id: "Denúncias", href: ROUTES.adminComplaints, icon: ClipboardList },
+      ...(canManageAdmins ? [{ id: "Administradores" as const, href: ROUTES.adminUsers, icon: Users }] : []),
+      ...(canViewAudit ? [{ id: "Auditoria" as const, href: ROUTES.adminAudit, icon: FileClock }] : []),
     ],
     [canManageAdmins, canViewAudit],
   );
@@ -102,7 +120,6 @@ export function AdminDashboardProvider({
       ),
     onSuccess: () => {
       setUser(null);
-      setActiveSection("Visão geral");
       setMenuOpen(false);
       setSearchQuery("");
       queryClient.clear();
@@ -121,7 +138,6 @@ export function AdminDashboardProvider({
       setUser,
       refreshUser,
       activeSection,
-      setActiveSection,
       menuOpen,
       setMenuOpen,
       searchQuery,

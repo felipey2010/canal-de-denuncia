@@ -25,7 +25,10 @@ export function useTrackingForm() {
         { method: "POST", body: JSON.stringify(values) },
         "Não foi possível consultar a denúncia.",
       ),
-    onSuccess: (response) => toast.success(response.message),
+    onSuccess: (response) => {
+      toast.success(response.message)
+      form.reset()
+    },
     onError: (error) => toast.error(error.message),
   });
 

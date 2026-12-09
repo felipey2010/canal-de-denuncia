@@ -9,7 +9,7 @@ type DashboardSidebarProps = {
   active: DashboardSection;
   items: NavItem[];
   pendingComplaints: number;
-  onSelect: (id: DashboardSection) => void;
+  onNavigate?: () => void;
   onLogout: () => void;
 };
 
@@ -17,7 +17,7 @@ export function DashboardSidebar({
   active,
   items,
   pendingComplaints,
-  onSelect,
+  onNavigate,
   onLogout,
 }: DashboardSidebarProps) {
   return (
@@ -34,10 +34,11 @@ export function DashboardSidebar({
 
       <nav className="flex-1 space-y-1 p-4">
         <p className="mb-3 px-3 text-[10px] font-extrabold tracking-[.16em] text-slate-500">GESTÃO</p>
-        {items.map(({ id, icon: Icon }) => (
-          <button
+        {items.map(({ id, href, icon: Icon }) => (
+          <Link
             key={id}
-            onClick={() => onSelect(id)}
+            href={href}
+            onClick={onNavigate}
             className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold transition ${
               active === id ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"
             }`}
@@ -49,7 +50,7 @@ export function DashboardSidebar({
                 {pendingComplaints}
               </span>
             )}
-          </button>
+          </Link>
         ))}
       </nav>
 

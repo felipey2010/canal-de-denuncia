@@ -3,6 +3,9 @@ export const ROUTES = {
   report: "/denunciar",
   track: "/acompanhar",
   admin: "/admin",
+  adminComplaints: "/admin/denuncias",
+  adminUsers: "/admin/administradores",
+  adminAudit: "/admin/auditoria",
   adminLogin: "/admin/login",
   adminChangePassword: "/admin/alterar-senha",
 } as const;
