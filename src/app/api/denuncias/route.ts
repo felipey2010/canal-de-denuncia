@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { generateAccessPassword, hashSecret } from "@/lib/server-secret";
-import { ComplaintCategory, ReporterRelationship } from "@/generated/prisma/enums";
+import {
+  complaint_category as ComplaintCategory,
+  reporter_relationship as ReporterRelationship,
+} from "@/generated/prisma/enums";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 
@@ -17,22 +20,22 @@ const complaintSchema = z.object({
 });
 
 const categoryMap: Record<string, ComplaintCategory> = {
-  "Assédio moral": ComplaintCategory.MORAL_HARASSMENT,
-  "Assédio sexual": ComplaintCategory.SEXUAL_HARASSMENT,
-  "Fraude ou corrupção": ComplaintCategory.FRAUD_OR_CORRUPTION,
-  Discriminação: ComplaintCategory.DISCRIMINATION,
-  "Conflito de interesses": ComplaintCategory.CONFLICT_OF_INTEREST,
-  "Violação de política interna": ComplaintCategory.POLICY_VIOLATION,
-  Outro: ComplaintCategory.OTHER,
+  "Assédio moral": ComplaintCategory.moral_harassment,
+  "Assédio sexual": ComplaintCategory.sexual_harassment,
+  "Fraude ou corrupção": ComplaintCategory.fraud_or_corruption,
+  Discriminação: ComplaintCategory.discrimination,
+  "Conflito de interesses": ComplaintCategory.conflict_of_interest,
+  "Violação de política interna": ComplaintCategory.policy_violation,
+  Outro: ComplaintCategory.other,
 };
 
 const relationshipMap: Record<string, ReporterRelationship> = {
-  "Colaborador(a)": ReporterRelationship.EMPLOYEE,
-  "Ex-colaborador(a)": ReporterRelationship.FORMER_EMPLOYEE,
-  "Fornecedor(a)": ReporterRelationship.SUPPLIER,
-  Cliente: ReporterRelationship.CUSTOMER,
-  "Terceiro(a)": ReporterRelationship.THIRD_PARTY,
-  "Prefiro não informar": ReporterRelationship.NOT_INFORMED,
+  "Colaborador(a)": ReporterRelationship.employee,
+  "Ex-colaborador(a)": ReporterRelationship.former_employee,
+  "Fornecedor(a)": ReporterRelationship.supplier,
+  Cliente: ReporterRelationship.customer,
+  "Terceiro(a)": ReporterRelationship.third_party,
+  "Prefiro não informar": ReporterRelationship.not_informed,
 };
 
 export async function POST(request: Request) {
@@ -58,27 +61,27 @@ export async function POST(request: Request) {
     const accessPassword = generateAccessPassword();
     const contact = parsed.data.contact.trim() || null;
 
-    const complaint = await prisma.complaint.create({
+    const complaint = await prisma.complaints.create({
       data: {
         protocol,
-        accessPasswordHash: hashSecret(accessPassword),
-        isAnonymous: contact === null,
+        access_password_hash: hashSecret(accessPassword),
+        is_anonymous: contact === null,
         contact,
         category,
         relationship,
-        occurrenceDate: parsed.data.date ? new Date(`${parsed.data.date}T00:00:00.000Z`) : null,
+        occurrence_date: parsed.data.date ? new Date(`${parsed.data.date}T00:00:00.000Z`) : null,
         location: parsed.data.location.trim() || null,
-        involvedPeople: parsed.data.people.trim() || null,
+        involved_people: parsed.data.people.trim() || null,
         description: parsed.data.description,
         witnesses: parsed.data.witnesses.trim() || null,
-        statusHistory: {
+        complaint_status_history: {
           create: {
-            newStatus: "RECEIVED",
+            new_status: "received",
             note: "Denúncia recebida pela plataforma.",
           },
         },
       },
-      select: { protocol: true, createdAt: true },
+      select: { protocol: true, created_at: true },
     });
 
     return Response.json(
@@ -87,7 +90,7 @@ export async function POST(request: Request) {
         data: {
           protocol: complaint.protocol,
           password: accessPassword,
-          createdAt: complaint.createdAt.toISOString(),
+          createdAt: complaint.created_at.toISOString(),
         },
       },
       { status: 201 },

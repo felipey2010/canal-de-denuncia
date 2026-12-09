@@ -2,12 +2,12 @@ import { writeAuditLog } from "@/lib/audit";
 import { AuthError, assertSameOrigin, generateTemporaryPassword, getRequestIp, requireAdmin } from "@/lib/auth";
 import { sendCredentialsEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
-import { AdminRole } from "@/generated/prisma/enums";
+import { admin_role as AdminRole } from "@/generated/prisma/enums";
 import { hash } from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-const allowedRoles = [AdminRole.SUPER_ADMIN, AdminRole.ADMIN];
+const allowedRoles = [AdminRole.super_admin, AdminRole.admin];
 
 export async function POST(
   request: NextRequest,
@@ -22,12 +22,12 @@ export async function POST(
     if (id === actor.id)
       return NextResponse.json({ message: "Use a opção de troca de senha para sua própria conta." }, { status: 400 });
 
-    const target = await prisma.adminUser.findUnique({
+    const target = await prisma.admin_users.findUnique({
       where: { id },
       select: { id: true, name: true, email: true, role: true },
     });
     if (!target) return NextResponse.json({ message: "Administrador não encontrado." }, { status: 404 });
-    if (target.role === AdminRole.SUPER_ADMIN && actor.role !== AdminRole.SUPER_ADMIN) {
+    if (target.role === AdminRole.super_admin && actor.role !== AdminRole.super_admin) {
       return NextResponse.json(
         { message: "Somente um superadministrador pode redefinir essa conta." },
         { status: 403 },
@@ -37,19 +37,19 @@ export async function POST(
     const temporaryPassword = generateTemporaryPassword();
     const passwordHash = await hash(temporaryPassword, Number(process.env.AUTH_BCRYPT_ROUNDS || 12));
     await prisma.$transaction([
-      prisma.adminUser.update({
+      prisma.admin_users.update({
         where: { id: target.id },
         data: {
-          passwordHash,
-          mustChangePassword: true,
-          passwordChangedAt: new Date(),
-          failedLoginAttempts: 0,
-          lockedUntil: null,
+          password_hash: passwordHash,
+          must_change_password: true,
+          password_changed_at: new Date(),
+          failed_login_attempts: 0,
+          locked_until: null,
         },
       }),
-      prisma.adminSession.updateMany({
-        where: { adminId: target.id, revokedAt: null },
-        data: { revokedAt: new Date() },
+      prisma.admin_sessions.updateMany({
+        where: { admin_id: target.id, revoked_at: null },
+        data: { revoked_at: new Date() },
       }),
     ]);
     const auditContext = { ipAddress: getRequestIp(request), userAgent: request.headers.get("user-agent") };

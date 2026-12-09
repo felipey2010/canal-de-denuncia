@@ -2,7 +2,7 @@ import "server-only";
 
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/auth-constants";
 import { prisma } from "@/lib/prisma";
-import { AdminRole, AdminStatus } from "@/generated/prisma/enums";
+import { admin_role as AdminRole, admin_status as AdminStatus } from "@/generated/prisma/enums";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
@@ -80,13 +80,13 @@ async function verifyAccessToken(token: string) {
 export async function createAdminSession(admin: { id: string; role: AdminRole }, request: NextRequest) {
   const refreshToken = randomBytes(48).toString("base64url");
   const expiresAt = new Date(Date.now() + refreshTokenDays() * 86_400_000);
-  const session = await prisma.adminSession.create({
+  const session = await prisma.admin_sessions.create({
     data: {
-      adminId: admin.id,
-      refreshTokenHash: hashRefreshToken(refreshToken),
-      ipAddress: getRequestIp(request),
-      userAgent: request.headers.get("user-agent"),
-      expiresAt,
+      admin_id: admin.id,
+      refresh_token_hash: hashRefreshToken(refreshToken),
+      ip_address: getRequestIp(request),
+      user_agent: request.headers.get("user-agent"),
+      expires_at: expiresAt,
     },
     select: { id: true },
   });
@@ -139,20 +139,28 @@ async function resolveAdmin(token: string, allowPasswordChangeRequired: boolean)
   } catch {
     throw new AuthError("Sessão inválida ou expirada.");
   }
-  const session = await prisma.adminSession.findFirst({
-    where: { id: payload.sid, adminId: payload.sub, revokedAt: null, expiresAt: { gt: new Date() } },
+  const session = await prisma.admin_sessions.findFirst({
+    where: { id: payload.sid, admin_id: payload.sub, revoked_at: null, expires_at: { gt: new Date() } },
     select: {
       id: true,
-      admin: {
-        select: { id: true, name: true, email: true, role: true, status: true, mustChangePassword: true },
+      admin_users: {
+        select: { id: true, name: true, email: true, role: true, status: true, must_change_password: true },
       },
     },
   });
-  if (!session || session.admin.status !== AdminStatus.ACTIVE) throw new AuthError("Sessão não autorizada.");
-  if (session.admin.mustChangePassword && !allowPasswordChangeRequired) {
+  if (!session || session.admin_users.status !== AdminStatus.active) throw new AuthError("Sessão não autorizada.");
+  if (session.admin_users.must_change_password && !allowPasswordChangeRequired) {
     throw new AuthError("A troca de senha é obrigatória.", 403, "PASSWORD_CHANGE_REQUIRED");
   }
-  return { ...session.admin, sessionId: session.id };
+  return {
+    id: session.admin_users.id,
+    name: session.admin_users.name,
+    email: session.admin_users.email,
+    role: session.admin_users.role,
+    status: session.admin_users.status,
+    mustChangePassword: session.admin_users.must_change_password,
+    sessionId: session.id,
+  };
 }
 
 export async function requireAdmin(

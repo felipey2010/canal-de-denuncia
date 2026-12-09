@@ -59,6 +59,21 @@ async function createComplaint(values: FormData): Promise<ComplaintResponse> {
   return body;
 }
 
+async function downloadReceipt(credentials: { protocol: string; password: string }) {
+  const response = await fetch("/api/denuncias/comprovante", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(credentials),
+  });
+
+  if (!response.ok) {
+    const body = (await response.json()) as { message?: string };
+    throw new Error(body.message || "Não foi possível gerar o comprovante.");
+  }
+
+  return response.blob();
+}
+
 const initialData: FormData = {
   category: "",
   relation: "",
@@ -93,6 +108,21 @@ export function ComplaintForm() {
       setStep(3);
       toast.success(response.message);
       window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  const receiptMutation = useMutation({
+    mutationFn: downloadReceipt,
+    onSuccess: (file) => {
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `comprovante-${protocol}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast.success("Comprovante baixado com sucesso.");
     },
     onError: (error) => toast.error(error.message),
   });
@@ -357,7 +387,7 @@ export function ComplaintForm() {
           )}
 
           {step === 3 && (
-            <div className="text-center">
+            <div id="receipt-page" className="text-center">
               <div className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-100 text-emerald-700">
                 <CheckCircle2 size={32} />
               </div>
@@ -420,10 +450,11 @@ export function ComplaintForm() {
                   <Printer size={17} /> Imprimir
                 </button>
                 <button
-                  onClick={() => window.print()}
-                  className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#123c69] text-sm font-bold text-white hover:bg-[#082544]"
+                  onClick={() => receiptMutation.mutate(credentials)}
+                  disabled={receiptMutation.isPending}
+                  className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#123c69] text-sm font-bold text-white hover:bg-[#082544] disabled:cursor-wait disabled:opacity-60"
                 >
-                  <Download size={17} /> Salvar em PDF
+                  <Download size={17} /> {receiptMutation.isPending ? "Gerando PDF..." : "Salvar em PDF"}
                 </button>
               </div>
               <p className="no-print mt-6 flex items-center justify-center gap-2 text-xs text-slate-500">

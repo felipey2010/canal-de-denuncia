@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
   try {
     assertSameOrigin(request);
     const admin = await requireAdmin(request, { allowPasswordChangeRequired: true });
-    await prisma.adminSession.update({ where: { id: admin.sessionId }, data: { revokedAt: new Date() } });
+    await prisma.admin_sessions.update({ where: { id: admin.sessionId }, data: { revoked_at: new Date() } });
     await writeAuditLog({
       actorId: admin.id,
       action: "AUTH_LOGOUT",

@@ -2,8 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { KeyRound, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -39,6 +40,7 @@ async function changePassword(values: Values) {
 
 export function ChangePasswordForm({ mandatory }: { mandatory: boolean }) {
   const router = useRouter();
+  const [visibleFields, setVisibleFields] = useState<Partial<Record<keyof Values, boolean>>>({});
   const {
     register,
     handleSubmit,
@@ -82,10 +84,19 @@ export function ChangePasswordForm({ mandatory }: { mandatory: boolean }) {
                 <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
                 <input
                   {...register(field)}
-                  type="password"
+                  type={visibleFields[field] ? "text" : "password"}
                   autoComplete={field === "currentPassword" ? "current-password" : "new-password"}
-                  className="h-12 w-full rounded-xl border border-slate-300 pl-11 pr-4 text-sm focus:border-[#123c69] focus:ring-3 focus:ring-blue-100"
+                  className="h-12 w-full rounded-xl border border-slate-300 pl-11 pr-12 text-sm focus:border-[#123c69] focus:ring-3 focus:ring-blue-100"
                 />
+                <button
+                  type="button"
+                  onClick={() => setVisibleFields((current) => ({ ...current, [field]: !current[field] }))}
+                  aria-label={visibleFields[field] ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`}
+                  title={visibleFields[field] ? "Ocultar senha" : "Mostrar senha"}
+                  className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
+                >
+                  {visibleFields[field] ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
               {errors[field]?.message && (
                 <span className="mt-1 block text-xs text-red-600">{errors[field]?.message}</span>

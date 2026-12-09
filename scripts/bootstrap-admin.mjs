@@ -5,6 +5,7 @@ import pg from "pg";
 
 const { Pool } = pg;
 const { DATABASE_URL, BOOTSTRAP_ADMIN_NAME, BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_PASSWORD } = process.env;
+const dryRun = process.env.BOOTSTRAP_DRY_RUN === "true";
 
 if (!DATABASE_URL || !BOOTSTRAP_ADMIN_NAME || !BOOTSTRAP_ADMIN_EMAIL || !BOOTSTRAP_ADMIN_PASSWORD) {
   throw new Error("Configure DATABASE_URL e as variáveis BOOTSTRAP_ADMIN_* antes de executar.");
@@ -57,11 +58,16 @@ try {
   );
   await client.query(
     `INSERT INTO audit_logs (actor_id, action, entity_type, entity_id, metadata)
-     VALUES ($1, 'ADMIN_BOOTSTRAPPED', 'admin_user', $1::text, '{"source":"controlled_cli"}'::jsonb)`,
-    [created.rows[0].id],
+     VALUES ($1::uuid, 'ADMIN_BOOTSTRAPPED', 'admin_user', $2::text, '{"source":"controlled_cli"}'::jsonb)`,
+    [created.rows[0].id, created.rows[0].id],
   );
-  await client.query("COMMIT");
-  console.log("Superadministrador inicial criado. Remova as variáveis BOOTSTRAP_ADMIN_* do ambiente.");
+  if (dryRun) {
+    await client.query("ROLLBACK");
+    console.log("Validação concluída com sucesso. Nenhuma alteração foi persistida (dry run).");
+  } else {
+    await client.query("COMMIT");
+    console.log("Superadministrador inicial criado. Remova as variáveis BOOTSTRAP_ADMIN_* do ambiente.");
+  }
 } catch (error) {
   await client.query("ROLLBACK");
   throw error;

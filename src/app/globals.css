@@ -54,20 +54,43 @@ a {
 }
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    background: white !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
   body * {
     visibility: hidden;
   }
-  #receipt,
-  #receipt * {
+
+  #receipt-page,
+  #receipt-page * {
     visibility: visible;
   }
-  #receipt {
-    position: absolute;
+
+  #receipt-page {
+    position: fixed;
     inset: 0;
     width: 100%;
+    padding: 8mm;
+    background: white;
+  }
+
+  #receipt {
+    margin-top: 6mm;
     border: 0;
     box-shadow: none;
   }
+
   .no-print {
     display: none !important;
   }

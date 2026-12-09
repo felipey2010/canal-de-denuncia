@@ -1,7 +1,7 @@
 import { writeAuditLog } from "@/lib/audit";
 import { assertSameOrigin, createAdminSession, getRequestIp, setAuthCookies } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { AdminStatus } from "@/generated/prisma/enums";
+import { admin_status as AdminStatus } from "@/generated/prisma/enums";
 import { compare } from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -20,30 +20,32 @@ export async function POST(request: NextRequest) {
     const parsed = schema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ message: "Credenciais inválidas." }, { status: 400 });
 
-    const admin = await prisma.adminUser.findUnique({ where: { email: parsed.data.email } });
+    const admin = await prisma.admin_users.findUnique({ where: { email: parsed.data.email } });
     const now = new Date();
     const context = { ipAddress: getRequestIp(request), userAgent: request.headers.get("user-agent") };
 
-    if (!admin || admin.status !== AdminStatus.ACTIVE || (admin.lockedUntil && admin.lockedUntil > now)) {
+    if (!admin || admin.status !== AdminStatus.active || (admin.locked_until && admin.locked_until > now)) {
       await writeAuditLog({
         actorId: admin?.id,
         action: "AUTH_LOGIN_FAILED",
         entityType: "admin_user",
         entityId: admin?.id,
-        metadata: { reason: admin?.lockedUntil && admin.lockedUntil > now ? "locked" : "invalid_credentials" },
+        metadata: {
+          reason: admin?.locked_until && admin.locked_until > now ? "locked" : "invalid_credentials",
+        },
         ...context,
       });
       return NextResponse.json({ message: "E-mail ou senha inválidos." }, { status: 401 });
     }
 
-    const validPassword = await compare(parsed.data.password, admin.passwordHash);
+    const validPassword = await compare(parsed.data.password, admin.password_hash);
     if (!validPassword) {
-      const attempts = admin.failedLoginAttempts + 1;
-      await prisma.adminUser.update({
+      const attempts = admin.failed_login_attempts + 1;
+      await prisma.admin_users.update({
         where: { id: admin.id },
         data: {
-          failedLoginAttempts: attempts >= MAX_ATTEMPTS ? 0 : attempts,
-          lockedUntil: attempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCK_MINUTES * 60_000) : null,
+          failed_login_attempts: attempts >= MAX_ATTEMPTS ? 0 : attempts,
+          locked_until: attempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCK_MINUTES * 60_000) : null,
         },
       });
       await writeAuditLog({
@@ -57,9 +59,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "E-mail ou senha inválidos." }, { status: 401 });
     }
 
-    await prisma.adminUser.update({
+    await prisma.admin_users.update({
       where: { id: admin.id },
-      data: { failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: now },
+      data: { failed_login_attempts: 0, locked_until: null, last_login_at: now },
     });
     const tokens = await createAdminSession(admin, request);
     await writeAuditLog({
@@ -72,7 +74,12 @@ export async function POST(request: NextRequest) {
 
     const response = NextResponse.json({
       message: "Login realizado com sucesso.",
-      data: { id: admin.id, name: admin.name, role: admin.role, mustChangePassword: admin.mustChangePassword },
+      data: {
+        id: admin.id,
+        name: admin.name,
+        role: admin.role,
+        mustChangePassword: admin.must_change_password,
+      },
     });
     setAuthCookies(response, tokens);
     return response;

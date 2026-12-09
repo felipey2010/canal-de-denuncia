@@ -2,9 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { KeyRound, LockKeyhole, LogIn, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, KeyRound, LockKeyhole, LogIn, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -28,6 +29,7 @@ async function login(values: Values) {
 
 export function LoginForm() {
   const router = useRouter();
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const {
     register,
     handleSubmit,
@@ -72,10 +74,19 @@ export function LoginForm() {
               <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
               <input
                 {...register("password")}
-                type="password"
+                type={passwordVisible ? "text" : "password"}
                 autoComplete="current-password"
-                className="h-12 w-full rounded-xl border border-slate-300 pl-11 pr-4 text-sm focus:border-[#123c69] focus:ring-3 focus:ring-blue-100"
+                className="h-12 w-full rounded-xl border border-slate-300 pl-11 pr-12 text-sm focus:border-[#123c69] focus:ring-3 focus:ring-blue-100"
               />
+              <button
+                type="button"
+                onClick={() => setPasswordVisible((visible) => !visible)}
+                aria-label={passwordVisible ? "Ocultar senha" : "Mostrar senha"}
+                title={passwordVisible ? "Ocultar senha" : "Mostrar senha"}
+                className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
+              >
+                {passwordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
             {errors.password && <span className="mt-1 block text-xs text-red-600">{errors.password.message}</span>}
           </label>

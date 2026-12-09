@@ -10,11 +10,14 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock3,
+  Eye,
+  EyeOff,
   KeyRound,
   LockKeyhole,
   MessageSquareText,
   Search,
 } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -64,6 +67,7 @@ async function trackComplaint(values: TrackingValues): Promise<TrackingResponse>
 }
 
 export function TrackingForm() {
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const tracking = useMutation({
     mutationFn: trackComplaint,
     onSuccess: (response) => toast.success(response.message),
@@ -122,11 +126,20 @@ export function TrackingForm() {
                   <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                   <input
                     {...register("password")}
-                    type="password"
+                    type={passwordVisible ? "text" : "password"}
                     aria-invalid={Boolean(errors.password)}
                     placeholder="Digite sua senha"
-                    className="h-14 w-full rounded-xl border border-slate-300 bg-slate-50 pl-12 pr-4 text-sm transition focus:border-[#123c69] focus:bg-white focus:ring-3 focus:ring-blue-100"
+                    className="h-14 w-full rounded-xl border border-slate-300 bg-slate-50 pl-12 pr-12 text-sm transition focus:border-[#123c69] focus:bg-white focus:ring-3 focus:ring-blue-100"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setPasswordVisible((visible) => !visible)}
+                    aria-label={passwordVisible ? "Ocultar senha" : "Mostrar senha"}
+                    title={passwordVisible ? "Ocultar senha" : "Mostrar senha"}
+                    className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
+                  >
+                    {passwordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
                 </span>
                 {errors.password && <span className="mt-2 block text-xs text-red-600">{errors.password.message}</span>}
               </label>
@@ -177,7 +190,7 @@ export function TrackingForm() {
                   ].map(({ id, icon: Icon, title, text, date, done }, index, timeline) => (
                     <div key={id} className="relative flex gap-4 pb-7 last:pb-0">
                       {index < timeline.length - 1 && (
-                        <span className="absolute left-[19px] top-10 h-[calc(100%-2rem)] w-px bg-slate-200" />
+                        <span className="absolute left-4.75 top-10 h-[calc(100%-2rem)] w-px bg-slate-200" />
                       )}
                       <span
                         className={`relative z-10 grid size-10 shrink-0 place-items-center rounded-full ${done ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}

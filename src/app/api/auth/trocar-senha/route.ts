@@ -29,23 +29,23 @@ export async function POST(request: NextRequest) {
     if (parsed.data.currentPassword === parsed.data.newPassword) {
       return NextResponse.json({ message: "A nova senha deve ser diferente da senha atual." }, { status: 400 });
     }
-    const account = await prisma.adminUser.findUniqueOrThrow({
+    const account = await prisma.admin_users.findUniqueOrThrow({
       where: { id: admin.id },
-      select: { passwordHash: true },
+      select: { password_hash: true },
     });
-    if (!(await compare(parsed.data.currentPassword, account.passwordHash))) {
+    if (!(await compare(parsed.data.currentPassword, account.password_hash))) {
       return NextResponse.json({ message: "A senha atual está incorreta." }, { status: 401 });
     }
     const rounds = Number(process.env.AUTH_BCRYPT_ROUNDS || 12);
     const passwordHash = await hash(parsed.data.newPassword, rounds);
     await prisma.$transaction([
-      prisma.adminUser.update({
+      prisma.admin_users.update({
         where: { id: admin.id },
-        data: { passwordHash, mustChangePassword: false, passwordChangedAt: new Date() },
+        data: { password_hash: passwordHash, must_change_password: false, password_changed_at: new Date() },
       }),
-      prisma.adminSession.updateMany({
-        where: { adminId: admin.id, id: { not: admin.sessionId }, revokedAt: null },
-        data: { revokedAt: new Date() },
+      prisma.admin_sessions.updateMany({
+        where: { admin_id: admin.id, id: { not: admin.sessionId }, revoked_at: null },
+        data: { revoked_at: new Date() },
       }),
     ]);
     await writeAuditLog({

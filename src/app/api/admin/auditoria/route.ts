@@ -1,30 +1,37 @@
 import { AuthError, requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { AdminRole } from "@/generated/prisma/enums";
+import { admin_role as AdminRole } from "@/generated/prisma/enums";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
   try {
-    await requireAdmin(request, { roles: [AdminRole.SUPER_ADMIN, AdminRole.ADMIN, AdminRole.AUDITOR] });
-    const logs = await prisma.auditLog.findMany({
+    await requireAdmin(request, { roles: [AdminRole.super_admin, AdminRole.admin, AdminRole.auditor] });
+    const logs = await prisma.audit_logs.findMany({
       take: 100,
-      orderBy: { createdAt: "desc" },
+      orderBy: { created_at: "desc" },
       select: {
         id: true,
         action: true,
-        entityType: true,
-        entityId: true,
-        createdAt: true,
-        ipAddress: true,
-        actor: { select: { name: true } },
+        entity_type: true,
+        entity_id: true,
+        metadata: true,
+        created_at: true,
+        ip_address: true,
+        user_agent: true,
+        admin_users: { select: { name: true, email: true, role: true } },
       },
     });
     return NextResponse.json({
       data: logs.map((log) => ({
-        ...log,
         id: log.id.toString(),
-        ipRecorded: Boolean(log.ipAddress),
-        ipAddress: undefined,
+        action: log.action,
+        entityType: log.entity_type,
+        entityId: log.entity_id,
+        metadata: log.metadata,
+        createdAt: log.created_at,
+        actor: log.admin_users,
+        ipRecorded: Boolean(log.ip_address),
+        userAgent: log.user_agent,
       })),
     });
   } catch (error) {

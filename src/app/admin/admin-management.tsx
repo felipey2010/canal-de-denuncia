@@ -1,17 +1,29 @@
 "use client";
 
+import { roleLabels } from "@/lib/admin-constants";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { KeyRound, UserPlus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-type Admin = { id: string; name: string; email: string; role: string; status: string; mustChangePassword: boolean };
-const roleLabels: Record<string, string> = {
-  SUPER_ADMIN: "Superadministrador",
-  ADMIN: "Administrador",
-  ANALYST: "Analista",
-  AUDITOR: "Auditor",
+type Admin = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  status: string;
+  mustChangePassword: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+};
+const statusLabels: Record<string, string> = {
+  invited: "Convidado",
+  active: "Ativo",
+  inactive: "Inativo",
+  blocked: "Bloqueado",
 };
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -24,7 +36,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export function AdminManagement({ currentUserId }: { currentUserId: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", role: "ANALYST" });
+  const [form, setForm] = useState({ name: "", email: "", role: "analyst" });
   const queryClient = useQueryClient();
   const admins = useQuery({
     queryKey: ["administradores"],
@@ -36,7 +48,7 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
     onSuccess: (result) => {
       toast.success(result.message);
       setOpen(false);
-      setForm({ name: "", email: "", role: "ANALYST" });
+      setForm({ name: "", email: "", role: "analyst" });
       queryClient.invalidateQueries({ queryKey: ["administradores"] });
     },
     onError: (error) => {
@@ -69,40 +81,80 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
       </div>
       {admins.isLoading && <p className="mt-7 text-sm text-slate-500">Carregando administradores...</p>}
       {admins.isError && <p className="mt-7 text-sm text-red-600">{admins.error.message}</p>}
-      <div className="mt-7 divide-y divide-slate-100">
-        {admins.data?.data.map((admin) => (
-          <div key={admin.id} className="flex items-center gap-4 py-5">
-            <span className="grid size-11 place-items-center rounded-full bg-blue-100 text-sm font-extrabold text-[#123c69]">
-              {admin.name
-                .split(" ")
-                .slice(0, 2)
-                .map((value) => value[0])
-                .join("")}
-            </span>
-            <div className="min-w-0 flex-1">
-              <h3 className="truncate text-sm font-extrabold text-[#082544]">{admin.name}</h3>
-              <p className="truncate text-xs text-slate-500">{admin.email}</p>
-            </div>
-            <div className="hidden text-right sm:block">
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
-                {roleLabels[admin.role] ?? admin.role}
-              </span>
-              {admin.mustChangePassword && (
-                <p className="mt-2 text-[10px] font-bold text-amber-700">TROCA DE SENHA PENDENTE</p>
-              )}
-            </div>
-            {admin.id !== currentUserId && (
-              <button
-                onClick={() => reset.mutate(admin.id)}
-                disabled={reset.isPending}
-                title="Redefinir senha"
-                className="grid size-10 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
-              >
-                <KeyRound size={17} />
-              </button>
+      <div className="mt-7 overflow-x-auto rounded-xl border border-slate-200">
+        <table className="w-full min-w-230 text-left text-sm">
+          <thead className="bg-slate-50 text-xs font-extrabold tracking-wide text-slate-500">
+            <tr>
+              <th className="px-5 py-4">Administrador</th>
+              <th className="px-5 py-4">Função</th>
+              <th className="px-5 py-4">Status</th>
+              <th className="px-5 py-4">Último acesso</th>
+              <th className="px-5 py-4">Criado em</th>
+              <th className="px-5 py-4 text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {admins.data?.data.map((admin) => (
+              <tr key={admin.id} className="hover:bg-slate-50">
+                <td className="px-5 py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-100 text-xs font-extrabold text-[#123c69]">
+                      {admin.name
+                        .split(" ")
+                        .slice(0, 2)
+                        .map((value) => value[0])
+                        .join("")}
+                    </span>
+                    <span className="min-w-0">
+                      <strong className="block truncate text-sm text-[#082544]">{admin.name}</strong>
+                      <span className="block truncate text-xs text-slate-500">{admin.email}</span>
+                    </span>
+                  </div>
+                </td>
+                <td className="px-5 py-4 text-slate-600">{roleLabels[admin.role] ?? admin.role}</td>
+                <td className="px-5 py-4">
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${admin.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}
+                  >
+                    {statusLabels[admin.status] ?? admin.status}
+                  </span>
+                  {admin.mustChangePassword && (
+                    <span className="mt-2 block text-xs font-bold text-amber-700">Troca de senha pendente</span>
+                  )}
+                </td>
+                <td className="px-5 py-4 text-xs text-slate-500">
+                  {admin.lastLoginAt
+                    ? format(new Date(admin.lastLoginAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })
+                    : "Nunca acessou"}
+                </td>
+                <td className="px-5 py-4 text-xs text-slate-500">
+                  {format(new Date(admin.createdAt), "dd/MM/yyyy", { locale: ptBR })}
+                </td>
+                <td className="px-5 py-4 text-right">
+                  {admin.id !== currentUserId ? (
+                    <button
+                      onClick={() => reset.mutate(admin.id)}
+                      disabled={reset.isPending}
+                      title="Redefinir senha"
+                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-white disabled:opacity-60"
+                    >
+                      <KeyRound size={15} /> Redefinir senha
+                    </button>
+                  ) : (
+                    <span className="text-xs font-semibold text-slate-400">Conta atual</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {admins.data?.data.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-5 py-10 text-center text-sm text-slate-500">
+                  Nenhum administrador cadastrado.
+                </td>
+              </tr>
             )}
-          </div>
-        ))}
+          </tbody>
+        </table>
       </div>
       {open && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-5">
@@ -151,10 +203,10 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
                   onChange={(event) => setForm((current) => ({ ...current, role: event.target.value }))}
                   className="mt-2 h-12 w-full rounded-xl border border-slate-300 px-4"
                 >
-                  <option value="ANALYST">Analista</option>
-                  <option value="AUDITOR">Auditor</option>
-                  <option value="ADMIN">Administrador</option>
-                  <option value="SUPER_ADMIN">Superadministrador</option>
+                  <option value="analyst">Analista</option>
+                  <option value="auditor">Auditor</option>
+                  <option value="admin">Administrador</option>
+                  <option value="super_admin">Superadministrador</option>
                 </select>
               </label>
             </div>

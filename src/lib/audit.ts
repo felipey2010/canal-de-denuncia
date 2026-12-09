@@ -14,15 +14,15 @@ type AuditInput = {
 };
 
 export async function writeAuditLog(input: AuditInput) {
-  await prisma.auditLog.create({
+  await prisma.audit_logs.create({
     data: {
-      actorId: input.actorId ?? null,
+      actor_id: input.actorId ?? null,
       action: input.action,
-      entityType: input.entityType,
-      entityId: input.entityId ?? null,
+      entity_type: input.entityType,
+      entity_id: input.entityId ?? null,
       metadata: input.metadata,
-      ipAddress: input.ipAddress ?? null,
-      userAgent: input.userAgent ?? null,
+      ip_address: input.ipAddress ?? null,
+      user_agent: input.userAgent ?? null,
     },
   });
 }

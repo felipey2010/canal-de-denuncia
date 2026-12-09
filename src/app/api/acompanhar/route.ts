@@ -12,13 +12,13 @@ const trackingSchema = z.object({
 });
 
 const statusLabels: Record<string, string> = {
-  RECEIVED: "Recebida",
-  TRIAGE: "Em triagem",
-  IN_ANALYSIS: "Em análise",
-  WAITING_INFO: "Aguardando informações",
-  INVESTIGATING: "Em investigação",
-  CONCLUDED: "Concluída",
-  ARCHIVED: "Arquivada",
+  received: "Recebida",
+  triage: "Em triagem",
+  in_analysis: "Em análise",
+  waiting_info: "Aguardando informações",
+  investigating: "Em investigação",
+  concluded: "Concluída",
+  archived: "Arquivada",
 };
 
 export async function POST(request: Request) {
@@ -30,23 +30,23 @@ export async function POST(request: Request) {
       return Response.json({ message: "Protocolo ou senha em formato inválido." }, { status: 400 });
     }
 
-    const complaint = await prisma.complaint.findUnique({
+    const complaint = await prisma.complaints.findUnique({
       where: { protocol: parsed.data.protocol },
       select: {
         protocol: true,
-        accessPasswordHash: true,
+        access_password_hash: true,
         status: true,
-        createdAt: true,
-        updatedAt: true,
-        statusHistory: {
-          where: { visibleToReporter: true },
-          orderBy: { createdAt: "asc" },
-          select: { id: true, newStatus: true, note: true, createdAt: true },
+        created_at: true,
+        updated_at: true,
+        complaint_status_history: {
+          where: { visible_to_reporter: true },
+          orderBy: { created_at: "asc" },
+          select: { id: true, new_status: true, note: true, created_at: true },
         },
       },
     });
 
-    if (!complaint || !verifySecret(parsed.data.password, complaint.accessPasswordHash)) {
+    if (!complaint || !verifySecret(parsed.data.password, complaint.access_password_hash)) {
       return Response.json({ message: "Protocolo ou senha não encontrados." }, { status: 404 });
     }
 
@@ -56,14 +56,14 @@ export async function POST(request: Request) {
         protocol: complaint.protocol,
         status: complaint.status,
         statusLabel: statusLabels[complaint.status],
-        createdAt: complaint.createdAt.toISOString(),
-        updatedAt: complaint.updatedAt.toISOString(),
-        history: complaint.statusHistory.map((item) => ({
+        createdAt: complaint.created_at.toISOString(),
+        updatedAt: complaint.updated_at.toISOString(),
+        history: complaint.complaint_status_history.map((item) => ({
           id: item.id,
-          status: item.newStatus,
-          statusLabel: statusLabels[item.newStatus],
+          status: item.new_status,
+          statusLabel: statusLabels[item.new_status],
           note: item.note,
-          createdAt: item.createdAt.toISOString(),
+          createdAt: item.created_at.toISOString(),
         })),
       },
     });
