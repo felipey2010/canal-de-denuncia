@@ -1,8 +1,7 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
 import { PublicShell } from "@/components/public-shell";
+import { useTrackingForm } from "@/hooks/use-tracking-form";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
@@ -17,75 +16,14 @@ import {
   MessageSquareText,
   Search,
 } from "lucide-react";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { z } from "zod";
-
-const trackingSchema = z.object({
-  protocol: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^VS-\d{4}-\d{6}$/, "Use o formato VS-2026-000123."),
-  password: z.string().trim().min(6, "A senha deve ter pelo menos 6 caracteres."),
-});
-
-type TrackingValues = z.infer<typeof trackingSchema>;
-
-type TrackingResponse = {
-  message: string;
-  data: {
-    protocol: string;
-    status: string;
-    statusLabel: string;
-    createdAt: string;
-    updatedAt: string;
-    history: Array<{
-      id: string;
-      status: string;
-      statusLabel: string;
-      note: string | null;
-      createdAt: string;
-    }>;
-  };
-};
-
-async function trackComplaint(values: TrackingValues): Promise<TrackingResponse> {
-  const response = await fetch("/api/acompanhar", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(values),
-  });
-  const body = (await response.json()) as TrackingResponse;
-
-  if (!response.ok) {
-    throw new Error(body.message || "Não foi possível consultar a denúncia.");
-  }
-
-  return body;
-}
 
 export function TrackingForm() {
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const tracking = useMutation({
-    mutationFn: trackComplaint,
-    onSuccess: (response) => toast.success(response.message),
-    onError: (error) => toast.error(error.message),
-  });
-  const result = tracking.data?.data;
+  const { form, passwordVisible, togglePasswordVisibility, result, isPending, submit } = useTrackingForm();
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<TrackingValues>({
-    resolver: zodResolver(trackingSchema),
-    defaultValues: { protocol: "", password: "" },
-  });
-
-  function submit(values: TrackingValues) {
-    tracking.mutate(values);
-  }
+  } = form;
 
   return (
     <PublicShell>
@@ -133,7 +71,7 @@ export function TrackingForm() {
                   />
                   <button
                     type="button"
-                    onClick={() => setPasswordVisible((visible) => !visible)}
+                    onClick={togglePasswordVisibility}
                     aria-label={passwordVisible ? "Ocultar senha" : "Mostrar senha"}
                     title={passwordVisible ? "Ocultar senha" : "Mostrar senha"}
                     className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
@@ -146,10 +84,10 @@ export function TrackingForm() {
             </div>
             <button
               type="submit"
-              disabled={isSubmitting || tracking.isPending}
+              disabled={isSubmitting || isPending}
               className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#123c69] text-sm font-extrabold text-white shadow-sm hover:bg-[#082544] disabled:opacity-60"
             >
-              <Search size={19} /> {tracking.isPending ? "Consultando..." : "Consultar andamento"}
+              <Search size={19} /> {isPending ? "Consultando..." : "Consultar andamento"}
             </button>
             <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-slate-500">
               <LockKeyhole size={13} /> A consulta não registra dados de identificação.
@@ -193,7 +131,9 @@ export function TrackingForm() {
                         <span className="absolute left-4.75 top-10 h-[calc(100%-2rem)] w-px bg-slate-200" />
                       )}
                       <span
-                        className={`relative z-10 grid size-10 shrink-0 place-items-center rounded-full ${done ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}
+                        className={`relative z-10 grid size-10 shrink-0 place-items-center rounded-full ${
+                          done ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"
+                        }`}
                       >
                         <Icon size={18} />
                       </span>

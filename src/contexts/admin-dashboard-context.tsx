@@ -1,48 +1,14 @@
 "use client";
 
+import { QUERY_KEYS } from "@/constants/admin";
+import { API_ROUTES, ROUTES } from "@/constants/routes";
+import { apiRequest } from "@/lib/api-client";
+import type { AdminUser, DashboardData, DashboardSection, NavItem } from "@/types/admin";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardList, FileClock, LayoutDashboard, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { toast } from "sonner";
-
-export type AdminUser = {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  mustChangePassword?: boolean;
-};
-
-export type DashboardData = {
-  stats: {
-    total: number;
-    awaitingTriage: number;
-    investigating: number;
-    concluded: number;
-    thisMonth: number;
-    highPriority: number;
-    investigationPercentage: number;
-    resolutionPercentage: number;
-  };
-  monthlyVolume: Array<{ key: string; label: string; count: number }>;
-  categories: Array<{ category: string; label: string; count: number; percentage: number }>;
-  complaints: Array<{
-    id: string;
-    protocol: string;
-    category: string;
-    createdAt: string;
-    priority: string;
-    status: string;
-  }>;
-};
-
-export type DashboardSection = "Visão geral" | "Denúncias" | "Administradores" | "Auditoria";
-
-export type NavItem = {
-  id: DashboardSection;
-  icon: typeof LayoutDashboard;
-};
 
 export type AdminDashboardContextValue = {
   user: AdminUser | null;
@@ -65,13 +31,6 @@ export type AdminDashboardContextValue = {
   logout: () => void;
   isLoggingOut: boolean;
 };
-
-async function loadDashboard() {
-  const response = await fetch("/api/admin/dashboard");
-  const body = (await response.json()) as { message?: string; data: DashboardData };
-  if (!response.ok) throw new Error(body.message || "Não foi possível carregar o painel.");
-  return body;
-}
 
 const AdminDashboardContext = createContext<AdminDashboardContextValue | null>(null);
 
@@ -101,15 +60,11 @@ export function AdminDashboardProvider({
 
   const refreshUser = useCallback(async (): Promise<AdminUser | null> => {
     try {
-      const response = await fetch("/api/auth/me");
-      if (!response.ok) {
-        setUser(null);
-        return null;
-      }
-      const body = (await response.json()) as { data: AdminUser };
+      const body = await apiRequest<{ data: AdminUser }>(API_ROUTES.auth.me);
       setUser(body.data);
       return body.data;
     } catch {
+      setUser(null);
       return null;
     }
   }, []);
@@ -128,23 +83,30 @@ export function AdminDashboardProvider({
   );
 
   const dashboard = useQuery({
-    queryKey: ["dashboard-administrativo"],
-    queryFn: loadDashboard,
+    queryKey: QUERY_KEYS.dashboard,
+    queryFn: () =>
+      apiRequest<{ data: DashboardData }>(
+        API_ROUTES.admin.dashboard,
+        undefined,
+        "Não foi possível carregar o painel.",
+      ),
     enabled: Boolean(user && !user.mustChangePassword),
   });
 
   const logoutMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
-      if (!response.ok) throw new Error("Não foi possível encerrar a sessão.");
-    },
+    mutationFn: () =>
+      apiRequest<{ message: string }>(
+        API_ROUTES.auth.logout,
+        { method: "POST" },
+        "Não foi possível encerrar a sessão.",
+      ),
     onSuccess: () => {
       setUser(null);
       setActiveSection("Visão geral");
       setMenuOpen(false);
       setSearchQuery("");
       queryClient.clear();
-      router.replace("/admin/login");
+      router.replace(ROUTES.adminLogin);
     },
     onError: (error) => toast.error(error.message),
   });

@@ -1,4 +1,5 @@
-import { AuthError, requireAdmin } from "@/lib/auth";
+import { handleAdminApiError } from "@/lib/api-response";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { admin_role as AdminRole } from "@/generated/prisma/enums";
 import { NextRequest, NextResponse } from "next/server";
@@ -35,8 +36,6 @@ export async function GET(request: NextRequest) {
       })),
     });
   } catch (error) {
-    if (error instanceof AuthError)
-      return NextResponse.json({ message: error.message, code: error.code }, { status: error.status });
-    return NextResponse.json({ message: "Não foi possível consultar a auditoria." }, { status: 500 });
+    return handleAdminApiError(error, "Não foi possível consultar a auditoria.");
   }
 }

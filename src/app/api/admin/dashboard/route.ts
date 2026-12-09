@@ -1,16 +1,8 @@
-import { AuthError, requireAdmin } from "@/lib/auth";
+import { COMPLAINT_CATEGORY_LABELS } from "@/constants/complaints";
+import { handleAdminApiError } from "@/lib/api-response";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
-
-const categoryLabels: Record<string, string> = {
-  moral_harassment: "Assédio moral",
-  sexual_harassment: "Assédio sexual",
-  fraud_or_corruption: "Fraude ou corrupção",
-  discrimination: "Discriminação",
-  conflict_of_interest: "Conflito de interesses",
-  policy_violation: "Violação de política interna",
-  other: "Outros",
-};
 
 function monthKey(date: Date) {
   return new Intl.DateTimeFormat("en-CA", {
@@ -86,7 +78,7 @@ export async function GET(request: NextRequest) {
     const categories = categoryGroups
       .map((group) => ({
         category: group.category,
-        label: categoryLabels[group.category],
+        label: COMPLAINT_CATEGORY_LABELS[group.category],
         count: group._count._all,
         percentage: total === 0 ? 0 : Math.round((group._count._all / total) * 100),
       }))
@@ -109,7 +101,7 @@ export async function GET(request: NextRequest) {
         complaints: complaints.map((complaint) => ({
           id: complaint.id,
           protocol: complaint.protocol,
-          category: categoryLabels[complaint.category],
+          category: COMPLAINT_CATEGORY_LABELS[complaint.category],
           createdAt: complaint.created_at,
           priority: complaint.priority,
           status: complaint.status,
@@ -117,9 +109,6 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    if (error instanceof AuthError) {
-      return NextResponse.json({ message: error.message, code: error.code }, { status: error.status });
-    }
-    return NextResponse.json({ message: "Não foi possível carregar o painel administrativo." }, { status: 500 });
+    return handleAdminApiError(error, "Não foi possível carregar o painel administrativo.");
   }
 }

@@ -1,0 +1,44 @@
+export const ADMIN_ROLE_LABELS: Record<string, string> = {
+  super_admin: "Superadministrador",
+  admin: "Administrador",
+  analyst: "Analista",
+  auditor: "Auditor",
+};
+
+export const ADMIN_STATUS_LABELS: Record<string, string> = {
+  invited: "Convidado",
+  active: "Ativo",
+  inactive: "Inativo",
+  blocked: "Bloqueado",
+};
+
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  AUTH_LOGIN_SUCCEEDED: "Login realizado",
+  AUTH_LOGIN_FAILED: "Tentativa de login recusada",
+  AUTH_LOGOUT: "Sessão encerrada",
+  AUTH_PASSWORD_CHANGED: "Senha alterada",
+  ADMIN_ACCOUNT_CREATED: "Acesso administrativo criado",
+  ADMIN_CREDENTIALS_EMAIL_SENT: "Credenciais enviadas por e-mail",
+  ADMIN_CREDENTIALS_EMAIL_FAILED: "Falha ao enviar credenciais",
+  ADMIN_PASSWORD_RESET: "Senha administrativa redefinida",
+  ADMIN_PASSWORD_RESET_EMAIL_SENT: "Nova senha enviada por e-mail",
+  ADMIN_PASSWORD_RESET_EMAIL_FAILED: "Falha ao enviar a nova senha",
+};
+
+export const AUDIT_ENTITY_LABELS: Record<string, string> = {
+  admin_user: "Administrador",
+  admin_session: "Sessão administrativa",
+  complaint: "Denúncia",
+};
+
+export const AUTH_LIMITS = {
+  maxLoginAttempts: 5,
+  lockMinutes: 15,
+  defaultBcryptRounds: 12,
+} as const;
+
+export const QUERY_KEYS = {
+  dashboard: ["dashboard-administrativo"] as const,
+  admins: ["administradores"] as const,
+  audit: ["auditoria"] as const,
+} as const;

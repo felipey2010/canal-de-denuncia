@@ -1,25 +1,7 @@
+import { COMPLAINT_STATUS_LABELS } from "@/constants/complaints";
 import { prisma } from "@/lib/prisma";
 import { verifySecret } from "@/lib/server-secret";
-import { z } from "zod";
-
-const trackingSchema = z.object({
-  protocol: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^VS-\d{4}-\d{6}$/),
-  password: z.string().trim().min(6).max(64),
-});
-
-const statusLabels: Record<string, string> = {
-  received: "Recebida",
-  triage: "Em triagem",
-  in_analysis: "Em análise",
-  waiting_info: "Aguardando informações",
-  investigating: "Em investigação",
-  concluded: "Concluída",
-  archived: "Arquivada",
-};
+import { trackingSchema } from "@/schemas/complaint";
 
 export async function POST(request: Request) {
   try {
@@ -55,13 +37,13 @@ export async function POST(request: Request) {
       data: {
         protocol: complaint.protocol,
         status: complaint.status,
-        statusLabel: statusLabels[complaint.status],
+        statusLabel: COMPLAINT_STATUS_LABELS[complaint.status],
         createdAt: complaint.created_at.toISOString(),
         updatedAt: complaint.updated_at.toISOString(),
         history: complaint.complaint_status_history.map((item) => ({
           id: item.id,
           status: item.new_status,
-          statusLabel: statusLabels[item.new_status],
+          statusLabel: COMPLAINT_STATUS_LABELS[item.new_status],
           note: item.note,
           createdAt: item.created_at.toISOString(),
         })),

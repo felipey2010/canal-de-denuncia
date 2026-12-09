@@ -1,31 +1,12 @@
-import { complaint_category } from "@/generated/prisma/enums";
+import { COMPLAINT_CATEGORY_LABELS } from "@/constants/complaints";
 import { prisma } from "@/lib/prisma";
 import { createReceiptPdf } from "@/lib/receipt-pdf";
 import { verifySecret } from "@/lib/server-secret";
-import { z } from "zod";
-
-const schema = z.object({
-  protocol: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^VS-\d{4}-\d{6}$/),
-  password: z.string().trim().min(6).max(64),
-});
-
-const categoryLabels: Record<complaint_category, string> = {
-  moral_harassment: "Assédio moral",
-  sexual_harassment: "Assédio sexual",
-  fraud_or_corruption: "Fraude ou corrupção",
-  discrimination: "Discriminação",
-  conflict_of_interest: "Conflito de interesses",
-  policy_violation: "Violação de política interna",
-  other: "Outro",
-};
+import { trackingSchema } from "@/schemas/complaint";
 
 export async function POST(request: Request) {
   try {
-    const parsed = schema.safeParse(await request.json());
+    const parsed = trackingSchema.safeParse(await request.json());
     if (!parsed.success) {
       return Response.json({ message: "Dados do comprovante inválidos." }, { status: 400 });
     }
@@ -42,7 +23,7 @@ export async function POST(request: Request) {
     const pdf = await createReceiptPdf({
       protocol: complaint.protocol,
       password: parsed.data.password,
-      category: categoryLabels[complaint.category],
+      category: COMPLAINT_CATEGORY_LABELS[complaint.category],
       createdAt: complaint.created_at,
     });
 

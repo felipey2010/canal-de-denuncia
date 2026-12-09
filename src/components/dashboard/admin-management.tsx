@@ -1,69 +1,34 @@
 "use client";
 
-import { roleLabels } from "@/lib/admin-constants";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ADMIN_ROLE_LABELS, ADMIN_STATUS_LABELS } from "@/constants/admin";
+import { useAdminManagement } from "@/hooks/use-admin-management";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { KeyRound, UserPlus, X } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { toast } from "sonner";
 
-type Admin = {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  status: string;
-  mustChangePassword: boolean;
-  lastLoginAt: string | null;
-  createdAt: string;
-};
-const statusLabels: Record<string, string> = {
-  invited: "Convidado",
-  active: "Ativo",
-  inactive: "Inativo",
-  blocked: "Bloqueado",
-};
-
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { ...init, headers: { "Content-Type": "application/json", ...init?.headers } });
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.message || "Não foi possível concluir a operação.");
-  return body;
+function getAdminInitials(name: string) {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((value) => value[0])
+    .join("");
 }
 
 export function AdminManagement({ currentUserId }: { currentUserId: string }) {
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", role: "analyst" });
-  const queryClient = useQueryClient();
-  const admins = useQuery({
-    queryKey: ["administradores"],
-    queryFn: () => request<{ data: Admin[] }>("/api/admin/administradores"),
-  });
-  const create = useMutation({
-    mutationFn: () =>
-      request<{ message: string }>("/api/admin/administradores", { method: "POST", body: JSON.stringify(form) }),
-    onSuccess: (result) => {
-      toast.success(result.message);
-      setOpen(false);
-      setForm({ name: "", email: "", role: "analyst" });
-      queryClient.invalidateQueries({ queryKey: ["administradores"] });
-    },
-    onError: (error) => {
-      if (error.message === "Autenticação necessária." || error.message.includes("Sessão"))
-        router.replace("/admin/login");
-      else if (error.message.includes("troca de senha")) router.replace("/admin/alterar-senha");
-      else toast.error(error.message);
-    },
-  });
-  const reset = useMutation({
-    mutationFn: (id: string) =>
-      request<{ message: string }>(`/api/admin/administradores/${id}/redefinir-senha`, { method: "POST" }),
-    onSuccess: (result) => toast.success(result.message),
-    onError: (error) => toast.error(error.message),
-  });
+  const {
+    modalOpen,
+    setModalOpen,
+    form,
+    setForm,
+    admins,
+    isLoading,
+    isError,
+    error,
+    createAdmin,
+    isCreating,
+    resetPassword,
+    isResetting,
+  } = useAdminManagement();
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -73,14 +38,16 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
           <p className="mt-1 text-sm text-slate-500">Gerencie os acessos autorizados e redefina credenciais.</p>
         </div>
         <button
-          onClick={() => setOpen(true)}
+          onClick={() => setModalOpen(true)}
           className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123c69] px-5 text-sm font-bold text-white"
         >
           <UserPlus size={17} /> Novo administrador
         </button>
       </div>
-      {admins.isLoading && <p className="mt-7 text-sm text-slate-500">Carregando administradores...</p>}
-      {admins.isError && <p className="mt-7 text-sm text-red-600">{admins.error.message}</p>}
+
+      {isLoading && <p className="mt-7 text-sm text-slate-500">Carregando administradores...</p>}
+      {isError && <p className="mt-7 text-sm text-red-600">{error?.message}</p>}
+
       <div className="mt-7 overflow-x-auto rounded-xl border border-slate-200">
         <table className="w-full min-w-230 text-left text-sm">
           <thead className="bg-slate-50 text-xs font-extrabold tracking-wide text-slate-500">
@@ -94,16 +61,12 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {admins.data?.data.map((admin) => (
+            {admins.map((admin) => (
               <tr key={admin.id} className="hover:bg-slate-50">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-100 text-xs font-extrabold text-[#123c69]">
-                      {admin.name
-                        .split(" ")
-                        .slice(0, 2)
-                        .map((value) => value[0])
-                        .join("")}
+                      {getAdminInitials(admin.name)}
                     </span>
                     <span className="min-w-0">
                       <strong className="block truncate text-sm text-[#082544]">{admin.name}</strong>
@@ -111,12 +74,14 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
                     </span>
                   </div>
                 </td>
-                <td className="px-5 py-4 text-slate-600">{roleLabels[admin.role] ?? admin.role}</td>
+                <td className="px-5 py-4 text-slate-600">{ADMIN_ROLE_LABELS[admin.role] ?? admin.role}</td>
                 <td className="px-5 py-4">
                   <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${admin.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${
+                      admin.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"
+                    }`}
                   >
-                    {statusLabels[admin.status] ?? admin.status}
+                    {ADMIN_STATUS_LABELS[admin.status] ?? admin.status}
                   </span>
                   {admin.mustChangePassword && (
                     <span className="mt-2 block text-xs font-bold text-amber-700">Troca de senha pendente</span>
@@ -133,8 +98,8 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
                 <td className="px-5 py-4 text-right">
                   {admin.id !== currentUserId ? (
                     <button
-                      onClick={() => reset.mutate(admin.id)}
-                      disabled={reset.isPending}
+                      onClick={() => resetPassword(admin.id)}
+                      disabled={isResetting}
                       title="Redefinir senha"
                       className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-white disabled:opacity-60"
                     >
@@ -146,7 +111,7 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
                 </td>
               </tr>
             ))}
-            {admins.data?.data.length === 0 && (
+            {admins.length === 0 && !isLoading && (
               <tr>
                 <td colSpan={6} className="px-5 py-10 text-center text-sm text-slate-500">
                   Nenhum administrador cadastrado.
@@ -156,12 +121,13 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
           </tbody>
         </table>
       </div>
-      {open && (
+
+      {modalOpen && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-5">
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              create.mutate();
+              createAdmin();
             }}
             className="w-full max-w-lg rounded-3xl bg-white p-7 shadow-2xl"
           >
@@ -169,7 +135,7 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
               <h3 className="text-xl font-extrabold text-[#082544]">Novo administrador</h3>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => setModalOpen(false)}
                 className="grid size-9 place-items-center rounded-lg bg-slate-100"
               >
                 <X size={18} />
@@ -214,10 +180,10 @@ export function AdminManagement({ currentUserId }: { currentUserId: string }) {
               Uma senha temporária será criada no servidor e enviada somente para o e-mail informado.
             </p>
             <button
-              disabled={create.isPending}
+              disabled={isCreating}
               className="mt-5 h-12 w-full rounded-xl bg-[#123c69] text-sm font-extrabold text-white disabled:opacity-60"
             >
-              {create.isPending ? "Criando..." : "Criar e enviar acesso"}
+              {isCreating ? "Criando..." : "Criar e enviar acesso"}
             </button>
           </form>
         </div>

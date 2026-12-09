@@ -1,4 +1,4 @@
-import { AdminDashboardProvider } from "@/components/dashboard/admin-dashboard-provider";
+import { AdminDashboardProvider } from "@/contexts/admin-dashboard-context";
 import { getCurrentAdmin } from "@/lib/auth";
 
 export default async function AdminDashboardLayout({ children }: LayoutProps<"/admin">) {

@@ -1,5 +1,7 @@
+import { AUTH_LIMITS } from "@/constants/admin";
+import { handleAdminApiError } from "@/lib/api-response";
 import { writeAuditLog } from "@/lib/audit";
-import { AuthError, assertSameOrigin, generateTemporaryPassword, getRequestIp, requireAdmin } from "@/lib/auth";
+import { assertSameOrigin, generateTemporaryPassword, getRequestIp, requireAdmin } from "@/lib/auth";
 import { sendCredentialsEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { admin_role as AdminRole } from "@/generated/prisma/enums";
@@ -35,7 +37,7 @@ export async function POST(
     }
 
     const temporaryPassword = generateTemporaryPassword();
-    const passwordHash = await hash(temporaryPassword, Number(process.env.AUTH_BCRYPT_ROUNDS || 12));
+    const passwordHash = await hash(temporaryPassword, Number(process.env.AUTH_BCRYPT_ROUNDS || AUTH_LIMITS.defaultBcryptRounds));
     await prisma.$transaction([
       prisma.admin_users.update({
         where: { id: target.id },
@@ -88,8 +90,6 @@ export async function POST(
       notificationSent,
     });
   } catch (error) {
-    if (error instanceof AuthError)
-      return NextResponse.json({ message: error.message, code: error.code }, { status: error.status });
-    return NextResponse.json({ message: "Não foi possível redefinir a senha." }, { status: 500 });
+    return handleAdminApiError(error, "Não foi possível redefinir a senha.");
   }
 }

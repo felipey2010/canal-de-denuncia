@@ -1,23 +1,16 @@
+import { AUTH_LIMITS } from "@/constants/admin";
 import { writeAuditLog } from "@/lib/audit";
 import { assertSameOrigin, createAdminSession, getRequestIp, setAuthCookies } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { loginSchema } from "@/schemas/auth";
 import { admin_status as AdminStatus } from "@/generated/prisma/enums";
 import { compare } from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-
-const schema = z.object({
-  email: z.email("Informe um e-mail válido.").trim().toLowerCase(),
-  password: z.string().min(8, "Informe a senha."),
-});
-
-const MAX_ATTEMPTS = 5;
-const LOCK_MINUTES = 15;
 
 export async function POST(request: NextRequest) {
   try {
     assertSameOrigin(request);
-    const parsed = schema.safeParse(await request.json());
+    const parsed = loginSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ message: "Credenciais inválidas." }, { status: 400 });
 
     const admin = await prisma.admin_users.findUnique({ where: { email: parsed.data.email } });
@@ -44,8 +37,11 @@ export async function POST(request: NextRequest) {
       await prisma.admin_users.update({
         where: { id: admin.id },
         data: {
-          failed_login_attempts: attempts >= MAX_ATTEMPTS ? 0 : attempts,
-          locked_until: attempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCK_MINUTES * 60_000) : null,
+          failed_login_attempts: attempts >= AUTH_LIMITS.maxLoginAttempts ? 0 : attempts,
+          locked_until:
+            attempts >= AUTH_LIMITS.maxLoginAttempts
+              ? new Date(Date.now() + AUTH_LIMITS.lockMinutes * 60_000)
+              : null,
         },
       });
       await writeAuditLog({
@@ -53,7 +49,7 @@ export async function POST(request: NextRequest) {
         action: "AUTH_LOGIN_FAILED",
         entityType: "admin_user",
         entityId: admin.id,
-        metadata: { reason: "invalid_credentials", accountLocked: attempts >= MAX_ATTEMPTS },
+        metadata: { reason: "invalid_credentials", accountLocked: attempts >= AUTH_LIMITS.maxLoginAttempts },
         ...context,
       });
       return NextResponse.json({ message: "E-mail ou senha inválidos." }, { status: 401 });

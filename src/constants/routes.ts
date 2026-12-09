@@ -1,0 +1,26 @@
+export const ROUTES = {
+  home: "/",
+  report: "/denunciar",
+  track: "/acompanhar",
+  admin: "/admin",
+  adminLogin: "/admin/login",
+  adminChangePassword: "/admin/alterar-senha",
+} as const;
+
+export const API_ROUTES = {
+  complaints: "/api/denuncias",
+  complaintReceipt: "/api/denuncias/comprovante",
+  trackComplaint: "/api/acompanhar",
+  auth: {
+    login: "/api/auth/login",
+    logout: "/api/auth/logout",
+    me: "/api/auth/me",
+    changePassword: "/api/auth/trocar-senha",
+  },
+  admin: {
+    dashboard: "/api/admin/dashboard",
+    admins: "/api/admin/administradores",
+    resetAdminPassword: (id: string) => `/api/admin/administradores/${id}/redefinir-senha`,
+    audit: "/api/admin/auditoria",
+  },
+} as const;

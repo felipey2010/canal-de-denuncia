@@ -1,5 +1,7 @@
+import { AUTH_LIMITS } from "@/constants/admin";
+import { handleAdminApiError } from "@/lib/api-response";
 import { writeAuditLog } from "@/lib/audit";
-import { AuthError, assertSameOrigin, generateTemporaryPassword, getRequestIp, requireAdmin } from "@/lib/auth";
+import { assertSameOrigin, generateTemporaryPassword, getRequestIp, requireAdmin } from "@/lib/auth";
 import { sendCredentialsEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { admin_role as AdminRole, admin_status as AdminStatus } from "@/generated/prisma/enums";
@@ -43,9 +45,7 @@ export async function GET(request: NextRequest) {
       })),
     });
   } catch (error) {
-    if (error instanceof AuthError)
-      return NextResponse.json({ message: error.message, code: error.code }, { status: error.status });
-    return NextResponse.json({ message: "Não foi possível listar os administradores." }, { status: 500 });
+    return handleAdminApiError(error, "Não foi possível listar os administradores.");
   }
 }
 
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
     if (exists) return NextResponse.json({ message: "Já existe uma conta com este e-mail." }, { status: 409 });
 
     const temporaryPassword = generateTemporaryPassword();
-    const passwordHash = await hash(temporaryPassword, Number(process.env.AUTH_BCRYPT_ROUNDS || 12));
+    const passwordHash = await hash(temporaryPassword, Number(process.env.AUTH_BCRYPT_ROUNDS || AUTH_LIMITS.defaultBcryptRounds));
     const admin = await prisma.admin_users.create({
       data: {
         ...parsed.data,
@@ -134,8 +134,6 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    if (error instanceof AuthError)
-      return NextResponse.json({ message: error.message, code: error.code }, { status: error.status });
-    return NextResponse.json({ message: "Não foi possível criar o administrador." }, { status: 500 });
+    return handleAdminApiError(error, "Não foi possível criar o administrador.");
   }
 }

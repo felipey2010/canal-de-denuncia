@@ -1,47 +1,13 @@
+import { COMPLAINT_CATEGORY_BY_LABEL, REPORTER_RELATIONSHIP_BY_LABEL } from "@/constants/complaints";
 import { prisma } from "@/lib/prisma";
 import { generateAccessPassword, hashSecret } from "@/lib/server-secret";
-import {
-  complaint_category as ComplaintCategory,
-  reporter_relationship as ReporterRelationship,
-} from "@/generated/prisma/enums";
+import { complaintApiSchema } from "@/schemas/complaint";
 import { randomInt } from "node:crypto";
-import { z } from "zod";
-
-const complaintSchema = z.object({
-  category: z.string().min(1),
-  relation: z.string().min(1),
-  date: z.string().optional().default(""),
-  location: z.string().max(255).optional().default(""),
-  people: z.string().max(1000).optional().default(""),
-  description: z.string().trim().min(30).max(20_000),
-  witnesses: z.string().max(1000).optional().default(""),
-  contact: z.string().max(255).optional().default(""),
-  acceptedTerms: z.literal(true),
-});
-
-const categoryMap: Record<string, ComplaintCategory> = {
-  "Assédio moral": ComplaintCategory.moral_harassment,
-  "Assédio sexual": ComplaintCategory.sexual_harassment,
-  "Fraude ou corrupção": ComplaintCategory.fraud_or_corruption,
-  Discriminação: ComplaintCategory.discrimination,
-  "Conflito de interesses": ComplaintCategory.conflict_of_interest,
-  "Violação de política interna": ComplaintCategory.policy_violation,
-  Outro: ComplaintCategory.other,
-};
-
-const relationshipMap: Record<string, ReporterRelationship> = {
-  "Colaborador(a)": ReporterRelationship.employee,
-  "Ex-colaborador(a)": ReporterRelationship.former_employee,
-  "Fornecedor(a)": ReporterRelationship.supplier,
-  Cliente: ReporterRelationship.customer,
-  "Terceiro(a)": ReporterRelationship.third_party,
-  "Prefiro não informar": ReporterRelationship.not_informed,
-};
 
 export async function POST(request: Request) {
   try {
     const body: unknown = await request.json();
-    const parsed = complaintSchema.safeParse(body);
+    const parsed = complaintApiSchema.safeParse(body);
 
     if (!parsed.success) {
       return Response.json(
@@ -50,8 +16,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const category = categoryMap[parsed.data.category];
-    const relationship = relationshipMap[parsed.data.relation];
+    const category = COMPLAINT_CATEGORY_BY_LABEL[parsed.data.category];
+    const relationship = REPORTER_RELATIONSHIP_BY_LABEL[parsed.data.relation];
 
     if (!category || !relationship) {
       return Response.json({ message: "Categoria ou vínculo inválido." }, { status: 400 });
