@@ -132,9 +132,11 @@ export function ComplaintForm() {
     toast.success("Dados validados. Revise a denúncia antes de enviar.");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
   function finish() {
     complaintMutation.mutate(getValues());
   }
+  
   async function copyProtocol() {
     await navigator.clipboard.writeText(`${protocol} | Senha: ${password}`);
     setCopied(true);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentAdmin } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { LoginForm } from "./login-form";
+import { LoginForm } from "../../../components/dashboard/login/login-form";
 
 export const metadata: Metadata = { title: "Acesso administrativo" };
 export const instant = false;

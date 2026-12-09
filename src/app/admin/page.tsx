@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentAdmin } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { AdminDashboard } from "./admin-dashboard";
+import { AdminDashboard } from "../../components/dashboard/admin-dashboard";
 
 export const metadata: Metadata = { title: "Painel administrativo" };
 export const instant = false;

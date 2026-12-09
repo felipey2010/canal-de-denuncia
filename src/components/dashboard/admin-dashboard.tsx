@@ -1,51 +1,28 @@
 "use client";
 
 import { roleLabels } from "@/lib/admin-constants";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   Activity,
   CircleAlert,
   ClipboardList,
-  FileClock,
-  LayoutDashboard,
   LogOut,
   Menu,
   Search,
   ShieldCheck,
-  Users,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { toast } from "sonner";
+import { useEffect } from "react";
 import { AdminManagement } from "./admin-management";
+import {
+  type AdminUser,
+  type DashboardSection,
+  type NavItem,
+  useAdminDashboard,
+} from "./admin-dashboard-provider";
 import { AuditManagement } from "./audit-management";
-
-type DashboardData = {
-  stats: {
-    total: number;
-    awaitingTriage: number;
-    investigating: number;
-    concluded: number;
-    thisMonth: number;
-    highPriority: number;
-    investigationPercentage: number;
-    resolutionPercentage: number;
-  };
-  monthlyVolume: Array<{ key: string; label: string; count: number }>;
-  categories: Array<{ category: string; label: string; count: number; percentage: number }>;
-  complaints: Array<{
-    id: string;
-    protocol: string;
-    category: string;
-    createdAt: string;
-    priority: string;
-    status: string;
-  }>;
-};
 
 const statusLabels: Record<string, string> = {
   received: "Recebida",
@@ -74,13 +51,6 @@ const priorityLabels: Record<string, string> = {
   critical: "Crítica",
 };
 
-async function loadDashboard() {
-  const response = await fetch("/api/admin/dashboard");
-  const body = (await response.json()) as { message?: string; data: DashboardData };
-  if (!response.ok) throw new Error(body.message || "Não foi possível carregar o painel.");
-  return body;
-}
-
 function Status({ value }: { value: string }) {
   return (
     <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-extrabold ${statusColors[value]}`}>
@@ -89,8 +59,6 @@ function Status({ value }: { value: string }) {
   );
 }
 
-type NavItem = { id: string; icon: typeof LayoutDashboard };
-
 function Sidebar({
   active,
   items,
@@ -98,10 +66,10 @@ function Sidebar({
   onSelect,
   onLogout,
 }: {
-  active: string;
+  active: DashboardSection;
   items: NavItem[];
   pendingComplaints: number;
-  onSelect: (id: string) => void;
+  onSelect: (id: DashboardSection) => void;
   onLogout: () => void;
 }) {
   return (
@@ -146,22 +114,34 @@ function Sidebar({
   );
 }
 
-export function AdminDashboard({ user }: { user: { id: string; name: string; email: string; role: string } }) {
-  const router = useRouter();
-  const [active, setActive] = useState("Visão geral");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const dashboard = useQuery({ queryKey: ["dashboard-administrativo"], queryFn: loadDashboard });
-  const data = dashboard.data?.data;
+export function AdminDashboard({ user: propUser }: { user?: AdminUser }) {
+  const {
+    user: contextUser,
+    setUser,
+    activeSection: active,
+    setActiveSection: setActive,
+    menuOpen,
+    setMenuOpen,
+    searchQuery: query,
+    setSearchQuery: setQuery,
+    canManageAdmins,
+    canViewAudit,
+    navItems,
+    data,
+    isLoading,
+    isError,
+    error,
+    logout,
+  } = useAdminDashboard();
 
-  const canManageAdmins = user.role === "super_admin" || user.role === "admin";
-  const canViewAudit = canManageAdmins || user.role === "auditor";
-  const navItems: NavItem[] = [
-    { id: "Visão geral", icon: LayoutDashboard },
-    { id: "Denúncias", icon: ClipboardList },
-    ...(canManageAdmins ? [{ id: "Administradores", icon: Users }] : []),
-    ...(canViewAudit ? [{ id: "Auditoria", icon: FileClock }] : []),
-  ];
+  useEffect(() => {
+    if (propUser && (!contextUser || contextUser.id !== propUser.id || contextUser.role !== propUser.role)) {
+      setUser(propUser);
+    }
+  }, [propUser, contextUser, setUser]);
+
+  const user = propUser ?? contextUser;
+  if (!user) return null;
 
   const filteredComplaints = (data?.complaints ?? []).filter((item) =>
     `${item.protocol} ${item.category} ${statusLabels[item.status] ?? item.status}`
@@ -169,15 +149,6 @@ export function AdminDashboard({ user }: { user: { id: string; name: string; ema
       .includes(query.toLowerCase()),
   );
   const maxMonthCount = Math.max(1, ...(data?.monthlyVolume.map((month) => month.count) ?? [1]));
-
-  const logout = useMutation({
-    mutationFn: async () => {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
-      if (!response.ok) throw new Error("Não foi possível encerrar a sessão.");
-    },
-    onSuccess: () => router.replace("/admin/login"),
-    onError: (error) => toast.error(error.message),
-  });
 
   const initials = user.name
     .split(" ")
@@ -194,7 +165,7 @@ export function AdminDashboard({ user }: { user: { id: string; name: string; ema
           items={navItems}
           pendingComplaints={data?.stats.awaitingTriage ?? 0}
           onSelect={setActive}
-          onLogout={() => logout.mutate()}
+          onLogout={logout}
         />
       </div>
       {menuOpen && (
@@ -213,7 +184,7 @@ export function AdminDashboard({ user }: { user: { id: string; name: string; ema
                 setActive(id);
                 setMenuOpen(false);
               }}
-              onLogout={() => logout.mutate()}
+              onLogout={logout}
             />
             <button
               aria-label="Fechar menu"
@@ -253,14 +224,14 @@ export function AdminDashboard({ user }: { user: { id: string; name: string; ema
         </header>
 
         <div className="p-5 lg:p-8">
-          {dashboard.isLoading && (active === "Visão geral" || active === "Denúncias") && (
+          {isLoading && (active === "Visão geral" || active === "Denúncias") && (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500 shadow-sm">
               Carregando dados do painel...
             </div>
           )}
-          {dashboard.isError && (active === "Visão geral" || active === "Denúncias") && (
+          {isError && (active === "Visão geral" || active === "Denúncias") && (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
-              {dashboard.error.message}
+              {error?.message}
             </div>
           )}
 

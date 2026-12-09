@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TrackingForm } from "./tracking-form";
+import { TrackingForm } from "../../components/tracking-form";
 
 export const metadata: Metadata = { title: "Acompanhar denúncia" };
 
