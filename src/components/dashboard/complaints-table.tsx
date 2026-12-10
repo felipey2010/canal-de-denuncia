@@ -1,14 +1,12 @@
 "use client";
 
-import {
-  COMPLAINT_PRIORITY_LABELS,
-  COMPLAINT_STATUS_COLORS,
-  COMPLAINT_STATUS_LABELS,
-} from "@/constants/complaints";
+import { COMPLAINT_PRIORITY_LABELS, COMPLAINT_STATUS_COLORS, COMPLAINT_STATUS_LABELS } from "@/constants/complaints";
+import { ROUTES } from "@/constants/routes";
 import type { DashboardComplaint } from "@/types/admin";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Search } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
+import Link from "next/link";
 
 type ComplaintsTableProps = {
   title: string;
@@ -19,7 +17,9 @@ type ComplaintsTableProps = {
 
 function StatusBadge({ value }: { value: string }) {
   return (
-    <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-extrabold ${COMPLAINT_STATUS_COLORS[value]}`}>
+    <span
+      className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-extrabold ${COMPLAINT_STATUS_COLORS[value]}`}
+    >
       {COMPLAINT_STATUS_LABELS[value] ?? value}
     </span>
   );
@@ -60,12 +60,17 @@ export function ComplaintsTable({ title, complaints, query, onQueryChange }: Com
               <th className="px-5 py-4">Registro</th>
               <th className="px-5 py-4">Prioridade</th>
               <th className="px-5 py-4">Status</th>
+              <th className="px-5 py-4 text-right">Ações</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {filteredComplaints.map((item) => (
               <tr key={item.id} className="hover:bg-slate-50">
-                <td className="px-5 py-4 font-mono text-xs font-extrabold text-[#123c69]">{item.protocol}</td>
+                <td className="px-5 py-4 font-mono text-xs font-extrabold text-[#123c69]">
+                  <Link href={ROUTES.adminComplaintDetail(item.id)} className="hover:underline">
+                    {item.protocol}
+                  </Link>
+                </td>
                 <td className="px-5 py-4 font-semibold text-slate-700">{item.category}</td>
                 <td className="px-5 py-4 text-xs text-slate-500">
                   {format(new Date(item.createdAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
@@ -86,11 +91,19 @@ export function ComplaintsTable({ title, complaints, query, onQueryChange }: Com
                 <td className="px-5 py-4">
                   <StatusBadge value={item.status} />
                 </td>
+                <td className="px-5 py-4 text-right">
+                  <Link
+                    href={ROUTES.adminComplaintDetail(item.id)}
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-white"
+                  >
+                    Abrir <ArrowUpRight size={14} />
+                  </Link>
+                </td>
               </tr>
             ))}
             {filteredComplaints.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-5 py-10 text-center text-sm text-slate-500">
+                <td colSpan={6} className="px-5 py-10 text-center text-sm text-slate-500">
                   Nenhuma denúncia encontrada.
                 </td>
               </tr>

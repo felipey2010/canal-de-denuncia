@@ -1,14 +1,15 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
 
 const links = [
   { href: "/", label: "Início" },
   { href: "/acompanhar", label: "Acompanhar" },
-  { href: "/denunciar", label: "Como funciona" },
+  { href: "/ouvidoria", label: "Ouvidoria" },
   { href: "/#duvidas", label: "Dúvidas" },
 ];
 
@@ -20,8 +21,8 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex h-19 max-w-7xl items-center justify-between px-5 lg:px-8">
         <Link href="/" className="flex items-center gap-3" aria-label="Voz Segura - página inicial">
-          <span className="grid size-10 place-items-center rounded-xl bg-[#123c69] text-white shadow-sm">
-            <ShieldCheck size={21} strokeWidth={2.3} />
+          <span className="grid size-10 place-items-center rounded-xl bg-black text-white shadow-sm  border border-[#123c69]">
+            <Image src="/assets/logo.png" alt="Logo" width={40} height={40} className="object-contain" />
           </span>
           <span className="leading-none">
             <strong className="block text-[15px] font-extrabold tracking-tight text-[#082544]">VOZ SEGURA</strong>

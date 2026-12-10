@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { LockKeyhole, ShieldCheck } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
+import Image from "next/image";
 
 export function SiteFooter() {
   return (
@@ -7,8 +8,8 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
         <div>
           <div className="flex items-center gap-3 text-white">
-            <span className="grid size-10 place-items-center rounded-xl bg-white/10">
-              <ShieldCheck size={21} />
+            <span className="grid size-10 place-items-center rounded-xl bg-black text-white shadow-sm border border-[#123c69]">
+              <Image src="/assets/logo.png" alt="Logo" width={40} height={40} className="object-contain" />
             </span>
             <div>
               <strong className="block text-sm tracking-wide">VOZ SEGURA</strong>

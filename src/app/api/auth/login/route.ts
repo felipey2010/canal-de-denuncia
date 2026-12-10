@@ -39,9 +39,7 @@ export async function POST(request: NextRequest) {
         data: {
           failed_login_attempts: attempts >= AUTH_LIMITS.maxLoginAttempts ? 0 : attempts,
           locked_until:
-            attempts >= AUTH_LIMITS.maxLoginAttempts
-              ? new Date(Date.now() + AUTH_LIMITS.lockMinutes * 60_000)
-              : null,
+            attempts >= AUTH_LIMITS.maxLoginAttempts ? new Date(Date.now() + AUTH_LIMITS.lockMinutes * 60_000) : null,
         },
       });
       await writeAuditLog({
@@ -73,6 +71,7 @@ export async function POST(request: NextRequest) {
       data: {
         id: admin.id,
         name: admin.name,
+        email: admin.email,
         role: admin.role,
         mustChangePassword: admin.must_change_password,
       },

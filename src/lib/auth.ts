@@ -7,6 +7,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
 import { jwtVerify, SignJWT } from "jose";
+import { cache } from "react";
 
 export { ACCESS_COOKIE, REFRESH_COOKIE };
 
@@ -179,7 +180,7 @@ export async function requireAdmin(
   return admin;
 }
 
-export async function getCurrentAdmin() {
+export const getCurrentAdmin = cache(async () => {
   const cookieStore = await cookies();
   const token = cookieStore.get(ACCESS_COOKIE)?.value;
   if (!token) return null;
@@ -188,4 +189,4 @@ export async function getCurrentAdmin() {
   } catch {
     return null;
   }
-}
+});

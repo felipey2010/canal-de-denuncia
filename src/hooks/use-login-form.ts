@@ -1,6 +1,7 @@
 "use client";
 
 import { API_ROUTES, ROUTES } from "@/constants/routes";
+import { useAdminDashboard } from "@/contexts/admin-dashboard-context";
 import { apiRequest } from "@/lib/api-client";
 import { loginSchema, type LoginFormValues } from "@/schemas/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,14 +10,16 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import type { AdminUser } from "@/types/admin";
 
 type LoginResponse = {
   message: string;
-  data: { mustChangePassword: boolean };
+  data: AdminUser;
 };
 
 export function useLoginForm() {
   const router = useRouter();
+  const { setUser } = useAdminDashboard();
   const [passwordVisible, setPasswordVisible] = useState(false);
 
   const form = useForm<LoginFormValues>({
@@ -32,6 +35,7 @@ export function useLoginForm() {
         "Não foi possível entrar.",
       ),
     onSuccess: (result) => {
+      setUser(result.data);
       toast.success(result.message);
       router.replace(result.data.mustChangePassword ? ROUTES.adminChangePassword : ROUTES.admin);
     },

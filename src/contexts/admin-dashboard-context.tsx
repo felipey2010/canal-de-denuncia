@@ -5,7 +5,7 @@ import { API_ROUTES, ROUTES } from "@/constants/routes";
 import { apiRequest } from "@/lib/api-client";
 import type { AdminUser, DashboardData, DashboardSection, NavItem } from "@/types/admin";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ClipboardList, FileClock, LayoutDashboard, Users } from "lucide-react";
+import { ClipboardList, FileClock, LayoutDashboard, MessageSquareText, Users } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -33,6 +33,7 @@ export type AdminDashboardContextValue = {
 
 function getSectionFromPathname(pathname: string): DashboardSection {
   if (pathname.startsWith(ROUTES.adminComplaints)) return "Denúncias";
+  if (pathname.startsWith(ROUTES.adminOuvidoria)) return "Ouvidoria";
   if (pathname.startsWith(ROUTES.adminUsers)) return "Administradores";
   if (pathname.startsWith(ROUTES.adminAudit)) return "Auditoria";
   return "Visão geral";
@@ -94,6 +95,7 @@ export function AdminDashboardProvider({
     () => [
       { id: "Visão geral", href: ROUTES.admin, icon: LayoutDashboard },
       { id: "Denúncias", href: ROUTES.adminComplaints, icon: ClipboardList },
+      { id: "Ouvidoria", href: ROUTES.adminOuvidoria, icon: MessageSquareText },
       ...(canManageAdmins ? [{ id: "Administradores" as const, href: ROUTES.adminUsers, icon: Users }] : []),
       ...(canViewAudit ? [{ id: "Auditoria" as const, href: ROUTES.adminAudit, icon: FileClock }] : []),
     ],
@@ -103,11 +105,7 @@ export function AdminDashboardProvider({
   const dashboard = useQuery({
     queryKey: QUERY_KEYS.dashboard,
     queryFn: () =>
-      apiRequest<{ data: DashboardData }>(
-        API_ROUTES.admin.dashboard,
-        undefined,
-        "Não foi possível carregar o painel.",
-      ),
+      apiRequest<{ data: DashboardData }>(API_ROUTES.admin.dashboard, undefined, "Não foi possível carregar o painel."),
     enabled: Boolean(user && !user.mustChangePassword),
   });
 

@@ -60,10 +60,85 @@ export type DashboardData = {
   complaints: DashboardComplaint[];
 };
 
-export type DashboardSection = "Visão geral" | "Denúncias" | "Administradores" | "Auditoria";
+export type DashboardSection = "Visão geral" | "Denúncias" | "Ouvidoria" | "Administradores" | "Auditoria";
 
 export type NavItem = {
   id: DashboardSection;
   href: string;
   icon: LucideIcon;
+};
+
+export type OuvidoriaManifestation = {
+  id: string;
+  protocol: string;
+  type: string;
+  isAnonymous: boolean;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  subject: string;
+  message: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ComplaintAttachmentItem = {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+};
+
+export type ComplaintStatusHistoryItem = {
+  id: string;
+  previousStatus: string | null;
+  newStatus: string;
+  note: string | null;
+  visibleToReporter: boolean;
+  createdAt: string;
+  changedBy: { id: string; name: string; email: string } | null;
+};
+
+export type ComplaintMessageItem = {
+  id: string;
+  content: string;
+  visibleToReporter: boolean;
+  createdAt: string;
+  author: { id: string; name: string; email: string } | null;
+};
+
+export type AssignableAdmin = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+};
+
+export type ComplaintDetail = {
+  id: string;
+  protocol: string;
+  isAnonymous: boolean;
+  contact: string | null;
+  category: string;
+  categoryLabel: string;
+  relationship: string;
+  relationshipLabel: string;
+  occurrenceDate: string | null;
+  location: string | null;
+  involvedPeople: string | null;
+  description: string;
+  witnesses: string | null;
+  status: string;
+  priority: string;
+  assignedAdminId: string | null;
+  assignedAdmin: { id: string; name: string; email: string } | null;
+  createdAt: string;
+  updatedAt: string;
+  closedAt: string | null;
+  attachments: ComplaintAttachmentItem[];
+  history: ComplaintStatusHistoryItem[];
+  messages: ComplaintMessageItem[];
+  assignableAdmins: AssignableAdmin[];
 };

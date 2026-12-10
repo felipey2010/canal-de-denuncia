@@ -42,6 +42,15 @@ export const REPORTER_RELATIONSHIP_BY_LABEL: Record<string, ReporterRelationship
   REPORTER_RELATIONSHIP_OPTIONS.map((item) => [item.label, item.value]),
 );
 
+export const REPORTER_RELATIONSHIP_LABELS: Record<ReporterRelationship, string> = {
+  employee: "Colaborador(a)",
+  former_employee: "Ex-colaborador(a)",
+  supplier: "Fornecedor(a)",
+  customer: "Cliente",
+  third_party: "Terceiro(a)",
+  not_informed: "Prefiro não informar",
+};
+
 export const COMPLAINT_STATUS_LABELS: Record<string, string> = {
   received: "Recebida",
   triage: "Em triagem",
@@ -68,5 +77,15 @@ export const COMPLAINT_PRIORITY_LABELS: Record<string, string> = {
   high: "Alta",
   critical: "Crítica",
 };
+
+export const COMPLAINT_STATUS_OPTIONS = Object.entries(COMPLAINT_STATUS_LABELS).map(([value, label]) => ({
+  value,
+  label,
+}));
+
+export const COMPLAINT_PRIORITY_OPTIONS = Object.entries(COMPLAINT_PRIORITY_LABELS).map(([value, label]) => ({
+  value,
+  label,
+}));
 
 export const COMPLAINT_STEPS = ["Relato", "Revisão", "Comprovante"] as const;

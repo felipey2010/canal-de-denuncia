@@ -1,4 +1,5 @@
 import { PROTOCOL_REGEX } from "@/constants/complaints";
+import { complaint_priority as ComplaintPriority, complaint_status as ComplaintStatus } from "@/generated/prisma/enums";
 import { z } from "zod";
 
 export const complaintFormSchema = z.object({
@@ -37,3 +38,33 @@ export const trackingSchema = z.object({
 });
 
 export type TrackingFormValues = z.infer<typeof trackingSchema>;
+
+export const updateComplaintSchema = z.object({
+  status: z.enum([
+    ComplaintStatus.received,
+    ComplaintStatus.triage,
+    ComplaintStatus.in_analysis,
+    ComplaintStatus.waiting_info,
+    ComplaintStatus.investigating,
+    ComplaintStatus.concluded,
+    ComplaintStatus.archived,
+  ]),
+  priority: z.enum([
+    ComplaintPriority.low,
+    ComplaintPriority.medium,
+    ComplaintPriority.high,
+    ComplaintPriority.critical,
+  ]),
+  assignedAdminId: z.uuid().nullable(),
+  note: z.string().trim().max(2000, "A observação deve ter no máximo 2.000 caracteres.").optional().default(""),
+  visibleToReporter: z.boolean().optional().default(true),
+});
+
+export type UpdateComplaintValues = z.infer<typeof updateComplaintSchema>;
+
+export const createComplaintMessageSchema = z.object({
+  content: z.string().trim().min(2, "Digite uma mensagem.").max(4000, "Máximo de 4.000 caracteres."),
+  visibleToReporter: z.boolean().default(true),
+});
+
+export type CreateComplaintMessageValues = z.infer<typeof createComplaintMessageSchema>;

@@ -5,6 +5,7 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const response = await fetch(url, {
     ...init,
+    credentials: init?.credentials ?? "same-origin",
     headers: {
       "Content-Type": "application/json",
       ...init?.headers,
@@ -27,6 +28,7 @@ export async function apiBlobRequest(
 ): Promise<Blob> {
   const response = await fetch(url, {
     ...init,
+    credentials: init?.credentials ?? "same-origin",
     headers: {
       "Content-Type": "application/json",
       ...init?.headers,

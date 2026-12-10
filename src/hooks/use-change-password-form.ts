@@ -1,6 +1,7 @@
 "use client";
 
 import { API_ROUTES, ROUTES } from "@/constants/routes";
+import { useAdminDashboard } from "@/contexts/admin-dashboard-context";
 import { apiRequest } from "@/lib/api-client";
 import { changePasswordFormSchema, type ChangePasswordFormValues } from "@/schemas/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,6 +13,7 @@ import { toast } from "sonner";
 
 export function useChangePasswordForm() {
   const router = useRouter();
+  const { refreshUser } = useAdminDashboard();
   const [visibleFields, setVisibleFields] = useState<Partial<Record<keyof ChangePasswordFormValues, boolean>>>({});
 
   const form = useForm<ChangePasswordFormValues>({
@@ -29,9 +31,11 @@ export function useChangePasswordForm() {
         },
         "Não foi possível alterar a senha.",
       ),
-    onSuccess: (result) => {
+    onSuccess: async (result) => {
+      await refreshUser();
       toast.success(result.message);
       router.replace(ROUTES.admin);
+      router.refresh();
     },
     onError: (error) => toast.error(error.message),
   });

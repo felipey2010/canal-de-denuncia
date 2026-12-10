@@ -1,0 +1,114 @@
+"use client";
+
+import { QUERY_KEYS } from "@/constants/admin";
+import { API_ROUTES } from "@/constants/routes";
+import { useAdminDashboard } from "@/contexts/admin-dashboard-context";
+import { apiRequest } from "@/lib/api-client";
+import type { ComplaintDetail } from "@/types/admin";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+
+export function useComplaintDetail(id: string) {
+  const queryClient = useQueryClient();
+  const { user, refetchDashboard } = useAdminDashboard();
+  const [statusOverride, setStatusOverride] = useState<string | null>(null);
+  const [priorityOverride, setPriorityOverride] = useState<string | null>(null);
+  const [assignedAdminOverride, setAssignedAdminOverride] = useState<string | undefined>(undefined);
+  const [note, setNote] = useState("");
+  const [visibleToReporter, setVisibleToReporter] = useState(true);
+  const [message, setMessage] = useState("");
+  const [messageVisibleToReporter, setMessageVisibleToReporter] = useState(true);
+
+  const query = useQuery({
+    queryKey: QUERY_KEYS.complaintDetail(id),
+    queryFn: () =>
+      apiRequest<{ data: ComplaintDetail }>(
+        API_ROUTES.admin.complaintDetail(id),
+        undefined,
+        "Não foi possível carregar a denúncia.",
+      ),
+    enabled: Boolean(id),
+  });
+
+  const complaint = query.data?.data;
+  const status = statusOverride ?? complaint?.status ?? "";
+  const priority = priorityOverride ?? complaint?.priority ?? "";
+  const assignedAdminId = assignedAdminOverride ?? complaint?.assignedAdminId ?? "";
+
+  const updateMutation = useMutation({
+    mutationFn: () =>
+      apiRequest<{ message: string }>(
+        API_ROUTES.admin.complaintDetail(id),
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            status,
+            priority,
+            assignedAdminId: assignedAdminId || null,
+            note,
+            visibleToReporter,
+          }),
+        },
+        "Não foi possível atualizar a denúncia.",
+      ),
+    onSuccess: async (response) => {
+      toast.success(response.message);
+      setNote("");
+      setStatusOverride(null);
+      setPriorityOverride(null);
+      setAssignedAdminOverride(undefined);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.complaintDetail(id) }),
+        refetchDashboard(),
+      ]);
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const messageMutation = useMutation({
+    mutationFn: () =>
+      apiRequest<{ message: string }>(
+        API_ROUTES.admin.complaintMessages(id),
+        {
+          method: "POST",
+          body: JSON.stringify({ content: message, visibleToReporter: messageVisibleToReporter }),
+        },
+        "Não foi possível registrar a mensagem.",
+      ),
+    onSuccess: async (response) => {
+      toast.success(response.message);
+      setMessage("");
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.complaintDetail(id) });
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const canManage = user?.role === "super_admin" || user?.role === "admin" || user?.role === "analyst";
+
+  return {
+    complaint,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
+    canManage,
+    status,
+    setStatus: setStatusOverride,
+    priority,
+    setPriority: setPriorityOverride,
+    assignedAdminId,
+    setAssignedAdminId: setAssignedAdminOverride,
+    note,
+    setNote,
+    visibleToReporter,
+    setVisibleToReporter,
+    save: () => updateMutation.mutate(),
+    isSaving: updateMutation.isPending,
+    message,
+    setMessage,
+    messageVisibleToReporter,
+    setMessageVisibleToReporter,
+    addMessage: () => messageMutation.mutate(),
+    isAddingMessage: messageMutation.isPending,
+  };
+}
