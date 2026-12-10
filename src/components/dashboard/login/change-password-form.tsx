@@ -1,6 +1,7 @@
 "use client";
 
 import { useChangePasswordForm } from "@/hooks/use-change-password-form";
+import { useAuth } from "@/contexts/auth-context";
 import type { ChangePasswordFormValues } from "@/schemas/auth";
 import { Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
 
@@ -10,7 +11,9 @@ const PASSWORD_FIELDS: Array<[keyof ChangePasswordFormValues, string]> = [
   ["confirmation", "Confirme a nova senha"],
 ];
 
-export function ChangePasswordForm({ mandatory }: { mandatory: boolean }) {
+export function ChangePasswordForm() {
+  const { user } = useAuth();
+  const mandatory = Boolean(user?.mustChangePassword);
   const { form, visibleFields, toggleFieldVisibility, isPending, submit } = useChangePasswordForm();
   const {
     register,
@@ -47,7 +50,9 @@ export function ChangePasswordForm({ mandatory }: { mandatory: boolean }) {
                 <button
                   type="button"
                   onClick={() => toggleFieldVisibility(field)}
-                  aria-label={visibleFields[field] ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`}
+                  aria-label={
+                    visibleFields[field] ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`
+                  }
                   title={visibleFields[field] ? "Ocultar senha" : "Mostrar senha"}
                   className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
                 >

@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
       select: { password_hash: true },
     });
     if (!(await compare(parsed.data.currentPassword, account.password_hash))) {
-      return NextResponse.json({ message: "A senha atual está incorreta." }, { status: 401 });
+      return NextResponse.json({ message: "A senha atual está incorreta." }, { status: 400 });
     }
     const rounds = Number(process.env.AUTH_BCRYPT_ROUNDS || AUTH_LIMITS.defaultBcryptRounds);
     const passwordHash = await hash(parsed.data.newPassword, rounds);
@@ -49,7 +49,16 @@ export async function POST(request: NextRequest) {
       ipAddress: getRequestIp(request),
       userAgent: request.headers.get("user-agent"),
     });
-    return NextResponse.json({ message: "Senha alterada com sucesso." });
+    return NextResponse.json({
+      message: "Senha alterada com sucesso.",
+      data: {
+        id: admin.id,
+        name: admin.name,
+        email: admin.email,
+        role: admin.role,
+        mustChangePassword: false,
+      },
+    });
   } catch (error) {
     return handleAdminApiError(error, "Não foi possível alterar a senha.");
   }

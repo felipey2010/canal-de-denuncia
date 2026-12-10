@@ -2,18 +2,15 @@
 
 import { QUERY_KEYS } from "@/constants/admin";
 import { API_ROUTES, ROUTES } from "@/constants/routes";
+import { useAuth } from "@/contexts/auth-context";
 import { apiRequest } from "@/lib/api-client";
-import type { AdminUser, DashboardData, DashboardSection, NavItem } from "@/types/admin";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { DashboardData, DashboardSection, NavItem } from "@/types/admin";
+import { useQuery } from "@tanstack/react-query";
 import { ClipboardList, FileClock, LayoutDashboard, MessageSquareText, Users } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { usePathname } from "next/navigation";
+import { createContext, useContext, useMemo, useState } from "react";
 
 export type AdminDashboardContextValue = {
-  user: AdminUser | null;
-  setUser: (user: AdminUser | null) => void;
-  refreshUser: () => Promise<AdminUser | null>;
   activeSection: DashboardSection;
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
@@ -27,8 +24,6 @@ export type AdminDashboardContextValue = {
   isError: boolean;
   error: Error | null;
   refetchDashboard: () => Promise<unknown>;
-  logout: () => void;
-  isLoggingOut: boolean;
 };
 
 function getSectionFromPathname(pathname: string): DashboardSection {
@@ -41,51 +36,11 @@ function getSectionFromPathname(pathname: string): DashboardSection {
 
 const AdminDashboardContext = createContext<AdminDashboardContextValue | null>(null);
 
-export function AdminDashboardProvider({
-  children,
-  initialUser = null,
-}: {
-  children: React.ReactNode;
-  initialUser?: AdminUser | null;
-}) {
-  const router = useRouter();
+export function AdminDashboardProvider({ children }: { children: React.ReactNode }) {
+  const { user, isAuthenticated } = useAuth();
   const pathname = usePathname();
-  const queryClient = useQueryClient();
-  const [user, setUser] = useState<AdminUser | null>(initialUser);
-  const [prevInitialUser, setPrevInitialUser] = useState<AdminUser | null>(initialUser);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-
-  if (
-    prevInitialUser?.id !== initialUser?.id ||
-    prevInitialUser?.role !== initialUser?.role ||
-    prevInitialUser?.mustChangePassword !== initialUser?.mustChangePassword
-  ) {
-    setPrevInitialUser(initialUser);
-    setUser(initialUser);
-  }
-
-  useEffect(() => {
-    if (!user && pathname !== ROUTES.adminLogin) {
-      router.replace(ROUTES.adminLogin);
-      return;
-    }
-
-    if (user?.mustChangePassword && pathname !== ROUTES.adminChangePassword && pathname !== ROUTES.adminLogin) {
-      router.replace(ROUTES.adminChangePassword);
-    }
-  }, [user, pathname, router]);
-
-  const refreshUser = useCallback(async (): Promise<AdminUser | null> => {
-    try {
-      const body = await apiRequest<{ data: AdminUser }>(API_ROUTES.auth.me);
-      setUser(body.data);
-      return body.data;
-    } catch {
-      setUser(null);
-      return null;
-    }
-  }, []);
 
   const activeSection = getSectionFromPathname(pathname);
   const canManageAdmins = user?.role === "super_admin" || user?.role === "admin";
@@ -106,35 +61,11 @@ export function AdminDashboardProvider({
     queryKey: QUERY_KEYS.dashboard,
     queryFn: () =>
       apiRequest<{ data: DashboardData }>(API_ROUTES.admin.dashboard, undefined, "Não foi possível carregar o painel."),
-    enabled: Boolean(user && !user.mustChangePassword),
+    enabled: Boolean(isAuthenticated && user && !user.mustChangePassword),
   });
-
-  const logoutMutation = useMutation({
-    mutationFn: () =>
-      apiRequest<{ message: string }>(
-        API_ROUTES.auth.logout,
-        { method: "POST" },
-        "Não foi possível encerrar a sessão.",
-      ),
-    onSuccess: () => {
-      setUser(null);
-      setMenuOpen(false);
-      setSearchQuery("");
-      queryClient.clear();
-      router.replace(ROUTES.adminLogin);
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const logout = useCallback(() => {
-    logoutMutation.mutate();
-  }, [logoutMutation]);
 
   const value = useMemo<AdminDashboardContextValue>(
     () => ({
-      user,
-      setUser,
-      refreshUser,
       activeSection,
       menuOpen,
       setMenuOpen,
@@ -148,12 +79,8 @@ export function AdminDashboardProvider({
       isError: dashboard.isError,
       error: dashboard.error,
       refetchDashboard: dashboard.refetch,
-      logout,
-      isLoggingOut: logoutMutation.isPending,
     }),
     [
-      user,
-      refreshUser,
       activeSection,
       menuOpen,
       searchQuery,
@@ -165,8 +92,6 @@ export function AdminDashboardProvider({
       dashboard.isError,
       dashboard.error,
       dashboard.refetch,
-      logout,
-      logoutMutation.isPending,
     ],
   );
 

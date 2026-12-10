@@ -1,18 +1,16 @@
 "use client";
 
 import { QUERY_KEYS } from "@/constants/admin";
-import { API_ROUTES, ROUTES } from "@/constants/routes";
+import { API_ROUTES } from "@/constants/routes";
 import { apiRequest } from "@/lib/api-client";
 import type { AdminAccount } from "@/types/admin";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
 const INITIAL_FORM = { name: "", email: "", role: "analyst" };
 
 export function useAdminManagement() {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(INITIAL_FORM);
@@ -38,15 +36,7 @@ export function useAdminManagement() {
       setForm(INITIAL_FORM);
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.admins });
     },
-    onError: (error) => {
-      if (error.message === "Autenticação necessária." || error.message.includes("Sessão")) {
-        router.replace(ROUTES.adminLogin);
-      } else if (error.message.includes("troca de senha")) {
-        router.replace(ROUTES.adminChangePassword);
-      } else {
-        toast.error(error.message);
-      }
-    },
+    onError: (error) => toast.error(error.message),
   });
 
   const resetPasswordMutation = useMutation({

@@ -9,7 +9,7 @@ export const ROUTES = {
   adminComplaintDetail: (id: string) => `/admin/denuncias/${id}`,
   adminUsers: "/admin/administradores",
   adminAudit: "/admin/auditoria",
-  adminLogin: "/admin/login",
+  adminLogin: "/login",
   adminChangePassword: "/admin/alterar-senha",
 } as const;
 
@@ -22,6 +22,7 @@ export const API_ROUTES = {
     login: "/api/auth/login",
     logout: "/api/auth/logout",
     me: "/api/auth/me",
+    refresh: "/api/auth/refresh",
     changePassword: "/api/auth/trocar-senha",
   },
   admin: {

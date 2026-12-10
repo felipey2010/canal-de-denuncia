@@ -3,6 +3,7 @@
 import { QUERY_KEYS } from "@/constants/admin";
 import { API_ROUTES } from "@/constants/routes";
 import { useAdminDashboard } from "@/contexts/admin-dashboard-context";
+import { useAuth } from "@/contexts/auth-context";
 import { apiRequest } from "@/lib/api-client";
 import type { ComplaintDetail } from "@/types/admin";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,7 +12,8 @@ import { toast } from "sonner";
 
 export function useComplaintDetail(id: string) {
   const queryClient = useQueryClient();
-  const { user, refetchDashboard } = useAdminDashboard();
+  const { user } = useAuth();
+  const { refetchDashboard } = useAdminDashboard();
   const [statusOverride, setStatusOverride] = useState<string | null>(null);
   const [priorityOverride, setPriorityOverride] = useState<string | null>(null);
   const [assignedAdminOverride, setAssignedAdminOverride] = useState<string | undefined>(undefined);

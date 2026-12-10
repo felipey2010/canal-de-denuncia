@@ -16,6 +16,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   AUTH_LOGIN_SUCCEEDED: "Login realizado",
   AUTH_LOGIN_FAILED: "Tentativa de login recusada",
   AUTH_LOGOUT: "Sessão encerrada",
+  AUTH_SESSION_REFRESHED: "Sessão renovada",
   AUTH_PASSWORD_CHANGED: "Senha alterada",
   ADMIN_ACCOUNT_CREATED: "Acesso administrativo criado",
   ADMIN_CREDENTIALS_EMAIL_SENT: "Credenciais enviadas por e-mail",

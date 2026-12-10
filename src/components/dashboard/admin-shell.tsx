@@ -1,15 +1,18 @@
 "use client";
 
 import { ROUTES } from "@/constants/routes";
+import { useAuth } from "@/contexts/auth-context";
 import { useAdminDashboard } from "@/contexts/admin-dashboard-context";
 import { X } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { toast } from "sonner";
 import { DashboardHeader } from "./dashboard-header";
 import { DashboardSidebar } from "./dashboard-sidebar";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, activeSection, menuOpen, setMenuOpen, navItems, data, logout } = useAdminDashboard();
+  const { user, logout } = useAuth();
+  const { activeSection, menuOpen, setMenuOpen, navItems, data } = useAdminDashboard();
 
   const isAuthPage = pathname === ROUTES.adminLogin || pathname === ROUTES.adminChangePassword;
   if (isAuthPage) {
@@ -20,6 +23,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return null;
   }
 
+  const handleLogout = () => {
+    void logout().catch((error) =>
+      toast.error(error instanceof Error ? error.message : "Não foi possível encerrar a sessão."),
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#f3f6fa] lg:grid lg:grid-cols-[250px_1fr]">
       <div className="hidden h-screen lg:sticky lg:top-0 lg:block">
@@ -27,7 +36,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           active={activeSection}
           items={navItems}
           pendingComplaints={data?.stats.awaitingTriage ?? 0}
-          onLogout={logout}
+          onLogout={handleLogout}
         />
       </div>
 
@@ -44,7 +53,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               items={navItems}
               pendingComplaints={data?.stats.awaitingTriage ?? 0}
               onNavigate={() => setMenuOpen(false)}
-              onLogout={logout}
+              onLogout={handleLogout}
             />
             <button
               aria-label="Fechar menu"

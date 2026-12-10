@@ -1,23 +1,74 @@
+import { API_ROUTES } from "@/constants/routes";
+
+export const AUTH_SESSION_EXPIRED_EVENT = "voz-segura:auth-session-expired";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public code?: string,
+  ) {
+    super(message);
+  }
+}
+
+let refreshPromise: Promise<boolean> | null = null;
+
+function isProtectedRequest(url: string) {
+  return (
+    url.startsWith("/api/admin/") ||
+    url === API_ROUTES.auth.me ||
+    url === API_ROUTES.auth.logout ||
+    url === API_ROUTES.auth.changePassword
+  );
+}
+
+async function renewAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = fetch(API_ROUTES.auth.refresh, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+    })
+      .then((response) => response.ok)
+      .catch(() => false)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
+async function fetchWithSession(url: string, init?: RequestInit) {
+  const requestInit: RequestInit = {
+    ...init,
+    credentials: init?.credentials ?? "same-origin",
+    headers: { "Content-Type": "application/json", ...init?.headers },
+  };
+  let response = await fetch(url, requestInit);
+
+  if (response.status === 401 && isProtectedRequest(url)) {
+    if (await renewAccessToken()) {
+      response = await fetch(url, requestInit);
+    } else if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED_EVENT));
+    }
+  }
+  return response;
+}
+
+async function readJson<T>(response: Response) {
+  return (await response.json()) as T & { message?: string; code?: string };
+}
+
 export async function apiRequest<T>(
   url: string,
   init?: RequestInit,
   fallbackError = "Não foi possível concluir a operação.",
 ): Promise<T> {
-  const response = await fetch(url, {
-    ...init,
-    credentials: init?.credentials ?? "same-origin",
-    headers: {
-      "Content-Type": "application/json",
-      ...init?.headers,
-    },
-  });
-
-  const body = (await response.json()) as T & { message?: string };
-
-  if (!response.ok) {
-    throw new Error(body.message || fallbackError);
-  }
-
+  const response = await fetchWithSession(url, init);
+  const body = await readJson<T>(response);
+  if (!response.ok) throw new ApiError(body.message || fallbackError, response.status, body.code);
   return body;
 }
 
@@ -26,19 +77,10 @@ export async function apiBlobRequest(
   init?: RequestInit,
   fallbackError = "Não foi possível baixar o arquivo.",
 ): Promise<Blob> {
-  const response = await fetch(url, {
-    ...init,
-    credentials: init?.credentials ?? "same-origin",
-    headers: {
-      "Content-Type": "application/json",
-      ...init?.headers,
-    },
-  });
-
+  const response = await fetchWithSession(url, init);
   if (!response.ok) {
-    const body = (await response.json()) as { message?: string };
-    throw new Error(body.message || fallbackError);
+    const body = await readJson<{ message?: string; code?: string }>(response);
+    throw new ApiError(body.message || fallbackError, response.status, body.code);
   }
-
   return response.blob();
 }

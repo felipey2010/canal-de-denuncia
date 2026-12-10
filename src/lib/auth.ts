@@ -95,6 +95,55 @@ export async function createAdminSession(admin: { id: string; role: AdminRole },
   return { accessToken, refreshToken, expiresAt };
 }
 
+export async function refreshAdminSession(refreshToken: string, request: NextRequest) {
+  const session = await prisma.admin_sessions.findUnique({
+    where: { refresh_token_hash: hashRefreshToken(refreshToken) },
+    select: {
+      id: true,
+      expires_at: true,
+      revoked_at: true,
+      admin_users: {
+        select: { id: true, name: true, email: true, role: true, status: true, must_change_password: true },
+      },
+    },
+  });
+  if (
+    !session ||
+    session.revoked_at ||
+    session.expires_at <= new Date() ||
+    session.admin_users.status !== AdminStatus.active
+  ) {
+    throw new AuthError("Sessão inválida ou expirada.");
+  }
+
+  const nextRefreshToken = randomBytes(48).toString("base64url");
+  await prisma.admin_sessions.update({
+    where: { id: session.id },
+    data: {
+      refresh_token_hash: hashRefreshToken(nextRefreshToken),
+      ip_address: getRequestIp(request),
+      user_agent: request.headers.get("user-agent"),
+    },
+  });
+  const accessToken = await signAccessToken({
+    sub: session.admin_users.id,
+    sid: session.id,
+    role: session.admin_users.role,
+  });
+
+  return {
+    tokens: { accessToken, refreshToken: nextRefreshToken, expiresAt: session.expires_at },
+    user: {
+      id: session.admin_users.id,
+      name: session.admin_users.name,
+      email: session.admin_users.email,
+      role: session.admin_users.role,
+      mustChangePassword: session.admin_users.must_change_password,
+    },
+    sessionId: session.id,
+  };
+}
+
 export function setAuthCookies(
   response: NextResponse,
   tokens: { accessToken: string; refreshToken: string; expiresAt: Date },
@@ -111,14 +160,15 @@ export function setAuthCookies(
     httpOnly: true,
     secure,
     sameSite: "strict",
-    path: "/api/auth",
+    path: "/",
     expires: tokens.expiresAt,
   });
 }
 
 export function clearAuthCookies(response: NextResponse) {
   response.cookies.set(ACCESS_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
-  response.cookies.set(REFRESH_COOKIE, "", { httpOnly: true, path: "/api/auth", maxAge: 0 });
+  response.cookies.set(REFRESH_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
+  response.headers.append("Set-Cookie", `${REFRESH_COOKIE}=; Path=/api/auth; Max-Age=0; HttpOnly; SameSite=Strict`);
 }
 
 export function getRequestIp(request: NextRequest) {
