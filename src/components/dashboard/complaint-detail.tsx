@@ -17,15 +17,18 @@ import {
   Clock3,
   FileText,
   History,
+  LockKeyhole,
   MapPin,
   MessageSquareText,
   Paperclip,
   Save,
   Send,
   ShieldCheck,
+  TriangleAlert,
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 function formatDate(value: string | null, withTime = true) {
   if (!value) return "Não informado";
@@ -48,6 +51,7 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export function ComplaintDetailView({ id }: { id: string }) {
+  const [closeDialogOpen, setCloseDialogOpen] = useState(false);
   const {
     complaint,
     isLoading,
@@ -72,6 +76,10 @@ export function ComplaintDetailView({ id }: { id: string }) {
     setMessageVisibleToReporter,
     addMessage,
     isAddingMessage,
+    closeReason,
+    setCloseReason,
+    closeComplaint,
+    isClosing,
   } = useComplaintDetail(id);
 
   if (isLoading) {
@@ -88,6 +96,8 @@ export function ComplaintDetailView({ id }: { id: string }) {
       </div>
     );
   }
+
+  const isClosed = Boolean(complaint.closedAt);
 
   return (
     <div className="space-y-6">
@@ -119,7 +129,20 @@ export function ComplaintDetailView({ id }: { id: string }) {
         </span>
       </div>
 
-      {canManage && (
+      {isClosed && (
+        <section className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900">
+          <LockKeyhole className="mt-0.5 shrink-0" size={20} />
+          <div>
+            <h2 className="font-extrabold">Denúncia encerrada definitivamente</h2>
+            <p className="mt-1 text-sm leading-6">
+              Encerrada em {formatDate(complaint.closedAt)}. O conteúdo permanece disponível somente para consulta e
+              auditoria; novas alterações e mensagens estão bloqueadas.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {canManage && !isClosed && (
         <section className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
           <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
             <span className="grid size-10 place-items-center rounded-xl bg-blue-50 text-[#123c69]">
@@ -196,13 +219,22 @@ export function ComplaintDetailView({ id }: { id: string }) {
               />
               Exibir esta atualização no acompanhamento público
             </label>
-            <button
-              onClick={save}
-              disabled={isSaving || !status || !priority}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123c69] px-5 text-sm font-extrabold text-white disabled:opacity-60"
-            >
-              <Save size={17} /> {isSaving ? "Salvando..." : "Salvar alterações"}
-            </button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setCloseDialogOpen(true)}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-red-200 px-5 text-sm font-extrabold text-red-700 hover:bg-red-50"
+              >
+                <LockKeyhole size={17} /> Encerrar denúncia
+              </button>
+              <button
+                onClick={save}
+                disabled={isSaving || !status || !priority}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123c69] px-5 text-sm font-extrabold text-white disabled:opacity-60"
+              >
+                <Save size={17} /> {isSaving ? "Salvando..." : "Salvar alterações"}
+              </button>
+            </div>
           </div>
         </section>
       )}
@@ -273,7 +305,7 @@ export function ComplaintDetailView({ id }: { id: string }) {
               <MessageSquareText className="text-[#123c69]" size={20} />
               <h2 className="font-extrabold text-[#082544]">Mensagens e anotações</h2>
             </div>
-            {canManage && (
+            {canManage && !isClosed && (
               <div className="mt-5 rounded-xl bg-slate-50 p-4">
                 <textarea
                   value={message}
@@ -373,6 +405,64 @@ export function ComplaintDetailView({ id }: { id: string }) {
           </section>
         </aside>
       </div>
+
+      {closeDialogOpen && !isClosed && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="close-complaint-title"
+          className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4"
+        >
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-red-50 text-red-700">
+                <TriangleAlert size={21} />
+              </span>
+              <div>
+                <h2 id="close-complaint-title" className="font-extrabold text-[#082544]">
+                  Encerrar denúncia definitivamente?
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Esta ação é irreversível. Depois do encerramento não será possível alterar dados, status, responsável
+                  ou registrar novas mensagens.
+                </p>
+              </div>
+            </div>
+            <label className="mt-5 block text-sm font-bold text-[#082544]">
+              Motivo do encerramento
+              <textarea
+                autoFocus
+                value={closeReason}
+                onChange={(event) => setCloseReason(event.target.value)}
+                rows={4}
+                maxLength={2000}
+                placeholder="Descreva a conclusão e o motivo do encerramento"
+                className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm leading-6 focus:border-red-400 focus:ring-3 focus:ring-red-100"
+              />
+            </label>
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setCloseDialogOpen(false)}
+                disabled={isClosing}
+                className="h-11 rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-600 disabled:opacity-60"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (await closeComplaint()) setCloseDialogOpen(false);
+                }}
+                disabled={isClosing || closeReason.trim().length < 10}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-red-700 px-5 text-sm font-extrabold text-white disabled:opacity-60"
+              >
+                <LockKeyhole size={17} /> {isClosing ? "Encerrando..." : "Confirmar encerramento"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

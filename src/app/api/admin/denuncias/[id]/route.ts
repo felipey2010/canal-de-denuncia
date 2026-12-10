@@ -1,9 +1,5 @@
 import { COMPLAINT_CATEGORY_LABELS, REPORTER_RELATIONSHIP_LABELS } from "@/constants/complaints";
-import {
-  admin_role as AdminRole,
-  admin_status as AdminStatus,
-  complaint_status as ComplaintStatus,
-} from "@/generated/prisma/enums";
+import { admin_role as AdminRole, admin_status as AdminStatus } from "@/generated/prisma/enums";
 import { handleAdminApiError } from "@/lib/api-response";
 import { writeAuditLog } from "@/lib/audit";
 import { assertSameOrigin, getRequestIp, requireAdmin } from "@/lib/auth";
@@ -13,8 +9,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 const MANAGE_ROLES = [AdminRole.super_admin, AdminRole.admin, AdminRole.analyst];
-const CLOSED_STATUSES: ComplaintStatus[] = [ComplaintStatus.concluded, ComplaintStatus.archived];
-
 export async function GET(request: NextRequest, context: RouteContext<"/api/admin/denuncias/[id]">) {
   try {
     await requireAdmin(request);
@@ -158,6 +152,12 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ad
     if (!existing) {
       return NextResponse.json({ message: "Denúncia não encontrada." }, { status: 404 });
     }
+    if (existing.closed_at) {
+      return NextResponse.json(
+        { message: "Esta denúncia foi encerrada definitivamente e não pode mais ser alterada." },
+        { status: 409 },
+      );
+    }
 
     if (parsed.data.assignedAdminId) {
       const assignee = await prisma.admin_users.findFirst({
@@ -170,7 +170,6 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ad
     }
 
     const statusChanged = existing.status !== parsed.data.status;
-    const isClosed = CLOSED_STATUSES.includes(parsed.data.status);
     const now = new Date();
 
     await prisma.$transaction(async (tx) => {
@@ -181,7 +180,6 @@ export async function PATCH(request: NextRequest, context: RouteContext<"/api/ad
           priority: parsed.data.priority,
           assigned_admin_id: parsed.data.assignedAdminId,
           updated_at: now,
-          closed_at: isClosed ? (existing.closed_at ?? now) : null,
         },
       });
 

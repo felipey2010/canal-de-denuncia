@@ -16,5 +16,5 @@ export default function AdminUsersPage() {
     );
   }
 
-  return <AdminManagement currentUserId={user.id} />;
+  return <AdminManagement currentUserId={user.id} currentUserRole={user.role} />;
 }

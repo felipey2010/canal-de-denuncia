@@ -79,8 +79,21 @@ export type OuvidoriaManifestation = {
   subject: string;
   message: string;
   status: string;
+  assignedAdminId: string | null;
+  assignedAdmin: { id: string; name: string; email: string } | null;
+  response: string | null;
+  internalNotes: string | null;
+  respondedAt: string | null;
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type OuvidoriaAssignableAdmin = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
 };
 
 export type ComplaintAttachmentItem = {

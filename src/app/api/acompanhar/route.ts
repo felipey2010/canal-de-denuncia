@@ -18,6 +18,7 @@ export async function POST(request: Request) {
         protocol: true,
         access_password_hash: true,
         status: true,
+        closed_at: true,
         created_at: true,
         updated_at: true,
         complaint_status_history: {
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
         protocol: complaint.protocol,
         status: complaint.status,
         statusLabel: COMPLAINT_STATUS_LABELS[complaint.status],
+        isClosed: Boolean(complaint.closed_at),
+        closedAt: complaint.closed_at?.toISOString() ?? null,
         createdAt: complaint.created_at.toISOString(),
         updatedAt: complaint.updated_at.toISOString(),
         history: complaint.complaint_status_history.map((item) => ({

@@ -23,9 +23,14 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   ADMIN_PASSWORD_RESET: "Senha administrativa redefinida",
   ADMIN_PASSWORD_RESET_EMAIL_SENT: "Nova senha enviada por e-mail",
   ADMIN_PASSWORD_RESET_EMAIL_FAILED: "Falha ao enviar a nova senha",
+  ADMIN_ACCOUNT_UPDATED: "Acesso administrativo atualizado",
   COMPLAINT_UPDATED: "Denúncia atualizada",
+  COMPLAINT_CLOSED: "Denúncia encerrada definitivamente",
   COMPLAINT_MESSAGE_ADDED: "Mensagem registrada na denúncia",
   OUVIDORIA_STATUS_CHANGED: "Status da Ouvidoria atualizado",
+  OUVIDORIA_UPDATED: "Atendimento da Ouvidoria atualizado",
+  OUVIDORIA_RESPONSE_EMAIL_SENT: "Resposta da Ouvidoria enviada por e-mail",
+  OUVIDORIA_RESPONSE_EMAIL_FAILED: "Falha ao enviar resposta da Ouvidoria",
 };
 
 export const AUDIT_ENTITY_LABELS: Record<string, string> = {

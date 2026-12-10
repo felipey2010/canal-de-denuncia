@@ -19,6 +19,7 @@ export function useComplaintDetail(id: string) {
   const [visibleToReporter, setVisibleToReporter] = useState(true);
   const [message, setMessage] = useState("");
   const [messageVisibleToReporter, setMessageVisibleToReporter] = useState(true);
+  const [closeReason, setCloseReason] = useState("");
 
   const query = useQuery({
     queryKey: QUERY_KEYS.complaintDetail(id),
@@ -84,6 +85,24 @@ export function useComplaintDetail(id: string) {
     onError: (error) => toast.error(error.message),
   });
 
+  const closeMutation = useMutation({
+    mutationFn: () =>
+      apiRequest<{ message: string }>(
+        API_ROUTES.admin.closeComplaint(id),
+        { method: "POST", body: JSON.stringify({ reason: closeReason }) },
+        "Não foi possível encerrar a denúncia.",
+      ),
+    onSuccess: async (response) => {
+      toast.success(response.message);
+      setCloseReason("");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.complaintDetail(id) }),
+        refetchDashboard(),
+      ]);
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
   const canManage = user?.role === "super_admin" || user?.role === "admin" || user?.role === "analyst";
 
   return {
@@ -110,5 +129,16 @@ export function useComplaintDetail(id: string) {
     setMessageVisibleToReporter,
     addMessage: () => messageMutation.mutate(),
     isAddingMessage: messageMutation.isPending,
+    closeReason,
+    setCloseReason,
+    closeComplaint: async () => {
+      try {
+        await closeMutation.mutateAsync();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    isClosing: closeMutation.isPending,
   };
 }

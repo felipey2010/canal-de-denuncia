@@ -9,10 +9,7 @@ import { z } from "zod";
 
 const MANAGE_ROLES = [AdminRole.super_admin, AdminRole.admin, AdminRole.analyst];
 
-export async function POST(
-  request: NextRequest,
-  context: RouteContext<"/api/admin/denuncias/[id]/mensagens">,
-) {
+export async function POST(request: NextRequest, context: RouteContext<"/api/admin/denuncias/[id]/mensagens">) {
   try {
     assertSameOrigin(request);
     const actor = await requireAdmin(request, { roles: MANAGE_ROLES });
@@ -26,9 +23,18 @@ export async function POST(
       return NextResponse.json({ message: "Digite uma mensagem válida." }, { status: 400 });
     }
 
-    const complaint = await prisma.complaints.findUnique({ where: { id }, select: { id: true } });
+    const complaint = await prisma.complaints.findUnique({
+      where: { id },
+      select: { id: true, closed_at: true },
+    });
     if (!complaint) {
       return NextResponse.json({ message: "Denúncia não encontrada." }, { status: 404 });
+    }
+    if (complaint.closed_at) {
+      return NextResponse.json(
+        { message: "Esta denúncia foi encerrada definitivamente e não aceita novas mensagens." },
+        { status: 409 },
+      );
     }
 
     await prisma.$transaction([

@@ -45,6 +45,52 @@ export async function sendCredentialsEmail(input: CredentialsEmail) {
   throw new Error("Nenhum provedor de e-mail está configurado.");
 }
 
+export async function sendOuvidoriaResponseEmail(input: {
+  name: string;
+  email: string;
+  protocol: string;
+  subject: string;
+  response: string;
+}) {
+  const html = `<p>Olá, ${escapeHtml(input.name)}.</p>
+    <p>A Ouvidoria registrou uma resposta para a manifestação <strong>${escapeHtml(input.protocol)}</strong>, sobre “${escapeHtml(input.subject)}”.</p>
+    <div style="padding:16px;background:#f3f6fa;border-radius:8px;white-space:pre-wrap">${escapeHtml(input.response)}</div>
+    <p>Esta é uma comunicação institucional. Guarde o protocolo para referência.</p>`;
+  await sendEmail({ to: input.email, name: input.name, subject: `Resposta da Ouvidoria — ${input.protocol}`, html });
+}
+
+async function sendEmail(input: { to: string; name: string; subject: string; html: string }) {
+  const from = process.env.SMTP_FROM;
+  if (!from) throw new Error("SMTP_FROM não está configurado.");
+
+  if (process.env.RESEND_API_KEY) {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [input.to], subject: input.subject, html: input.html }),
+    });
+    if (!response.ok) throw new Error("Falha ao enviar e-mail pelo Resend.");
+    return;
+  }
+
+  if (process.env.BREVO_API_KEY) {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": process.env.BREVO_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sender: parseSender(from),
+        to: [{ email: input.to, name: input.name }],
+        subject: input.subject,
+        htmlContent: input.html,
+      }),
+    });
+    if (!response.ok) throw new Error("Falha ao enviar e-mail pelo Brevo.");
+    return;
+  }
+
+  throw new Error("Nenhum provedor de e-mail está configurado.");
+}
+
 function parseSender(value: string) {
   const match = value.match(/^(.*?)\s*<(.+)>$/);
   return match ? { name: match[1].trim(), email: match[2].trim() } : { email: value };

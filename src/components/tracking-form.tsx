@@ -101,8 +101,12 @@ export function TrackingForm() {
                   <p className="text-xs font-bold tracking-wider text-slate-500">PROTOCOLO CONSULTADO</p>
                   <h2 className="mt-1 font-mono text-lg font-extrabold text-[#082544]">{result.protocol}</h2>
                 </div>
-                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-amber-100 px-4 py-2 text-xs font-extrabold text-amber-800">
-                  <Clock3 size={14} /> {result.statusLabel}
+                <span
+                  className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold ${
+                    result.isClosed ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                  }`}
+                >
+                  {result.isClosed ? <LockKeyhole size={14} /> : <Clock3 size={14} />} {result.statusLabel}
                 </span>
               </div>
               <div className="p-6 sm:p-8">
@@ -117,14 +121,18 @@ export function TrackingForm() {
                       date: format(new Date(item.createdAt), "dd/MM/yyyy '·' HH:mm", { locale: ptBR }),
                       done: true,
                     })),
-                    {
-                      id: "proxima-etapa",
-                      icon: MessageSquareText,
-                      title: "Próxima atualização",
-                      text: "Acompanhe pelo protocolo para receber novas informações.",
-                      date: "Aguardando",
-                      done: false,
-                    },
+                    ...(result.isClosed
+                      ? []
+                      : [
+                          {
+                            id: "proxima-etapa",
+                            icon: MessageSquareText,
+                            title: "Próxima atualização",
+                            text: "Acompanhe pelo protocolo para receber novas informações.",
+                            date: "Aguardando",
+                            done: false,
+                          },
+                        ]),
                   ].map(({ id, icon: Icon, title, text, date, done }, index, timeline) => (
                     <div key={id} className="relative flex gap-4 pb-7 last:pb-0">
                       {index < timeline.length - 1 && (

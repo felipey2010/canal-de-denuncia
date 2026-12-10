@@ -27,3 +27,14 @@ export const ouvidoriaSchema = z
   });
 
 export type OuvidoriaInput = z.infer<typeof ouvidoriaSchema>;
+
+export const updateOuvidoriaSchema = z
+  .object({
+    status: z.enum(["received", "in_analysis", "answered", "archived"]).optional(),
+    assignedAdminId: z.uuid().nullable().optional(),
+    response: z.string().trim().max(5000, "A resposta deve ter no máximo 5.000 caracteres.").optional(),
+    internalNotes: z.string().trim().max(5000, "A observação deve ter no máximo 5.000 caracteres.").optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0, "Informe ao menos uma alteração.");
+
+export type UpdateOuvidoriaInput = z.infer<typeof updateOuvidoriaSchema>;

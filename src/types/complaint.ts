@@ -26,6 +26,8 @@ export type TrackingResponse = {
     protocol: string;
     status: string;
     statusLabel: string;
+    isClosed: boolean;
+    closedAt: string | null;
     createdAt: string;
     updatedAt: string;
     history: TrackingHistoryItem[];

@@ -29,11 +29,7 @@ export const complaintApiSchema = z.object({
 });
 
 export const trackingSchema = z.object({
-  protocol: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(PROTOCOL_REGEX, "Use o formato VS-2026-000123."),
+  protocol: z.string().trim().toUpperCase().regex(PROTOCOL_REGEX, "Use o formato VS-2026-000123."),
   password: z.string().trim().min(6, "A senha deve ter pelo menos 6 caracteres.").max(64),
 });
 
@@ -68,3 +64,13 @@ export const createComplaintMessageSchema = z.object({
 });
 
 export type CreateComplaintMessageValues = z.infer<typeof createComplaintMessageSchema>;
+
+export const closeComplaintSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(10, "Informe o motivo do encerramento com pelo menos 10 caracteres.")
+    .max(2000, "O motivo deve ter no máximo 2.000 caracteres."),
+});
+
+export type CloseComplaintValues = z.infer<typeof closeComplaintSchema>;

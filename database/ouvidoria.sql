@@ -16,6 +16,11 @@ CREATE TABLE IF NOT EXISTS ouvidoria_manifestations (
   subject VARCHAR(160) NOT NULL,
   message TEXT NOT NULL,
   status VARCHAR(32) NOT NULL DEFAULT 'received',
+  assigned_admin_id UUID REFERENCES admin_users(id),
+  response TEXT,
+  internal_notes TEXT,
+  responded_at TIMESTAMPTZ(3),
+  archived_at TIMESTAMPTZ(3),
   consent_at TIMESTAMPTZ(3) NOT NULL,
   created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -37,6 +42,8 @@ CREATE INDEX IF NOT EXISTS ouvidoria_manifestations_status_created_at_idx
   ON ouvidoria_manifestations(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS ouvidoria_manifestations_type_idx
   ON ouvidoria_manifestations(type);
+CREATE INDEX IF NOT EXISTS ouvidoria_manifestations_assigned_admin_id_idx
+  ON ouvidoria_manifestations(assigned_admin_id);
 
 CREATE OR REPLACE FUNCTION set_ouvidoria_updated_at()
 RETURNS TRIGGER AS $$
