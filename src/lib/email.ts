@@ -59,6 +59,37 @@ export async function sendOuvidoriaResponseEmail(input: {
   await sendEmail({ to: input.email, name: input.name, subject: `Resposta da Ouvidoria — ${input.protocol}`, html });
 }
 
+export async function sendNewComplaintEmail(input: {
+  name: string;
+  email: string;
+  protocol: string;
+  category: string;
+  createdAt: Date;
+  href?: string;
+}) {
+  const date = new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "America/Manaus",
+  }).format(input.createdAt);
+  const action = input.href
+    ? `<p><a href="${escapeHtml(input.href)}" style="display:inline-block;padding:12px 18px;border-radius:8px;background:#123c69;color:#fff;text-decoration:none;font-weight:700">Ver denúncia</a></p>`
+    : "";
+
+  await sendEmail({
+    to: input.email,
+    name: input.name,
+    subject: `Nova denúncia recebida — ${input.protocol}`,
+    html: `<p>Olá, ${escapeHtml(input.name)}.</p>
+      <p>Uma nova denúncia foi registrada no Voz Segura.</p>
+      <p><strong>Protocolo:</strong> ${escapeHtml(input.protocol)}<br>
+      <strong>Categoria:</strong> ${escapeHtml(input.category)}<br>
+      <strong>Recebida em:</strong> ${escapeHtml(date)}</p>
+      ${action}
+      <p>Acesse o painel administrativo para realizar a triagem.</p>`,
+  });
+}
+
 async function sendEmail(input: { to: string; name: string; subject: string; html: string }) {
   const from = process.env.SMTP_FROM;
   if (!from) throw new Error("SMTP_FROM não está configurado.");

@@ -88,6 +88,21 @@ CREATE TABLE IF NOT EXISTS admin_invitations (
   created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS admin_notifications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  admin_id UUID NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+  type VARCHAR(80) NOT NULL,
+  title VARCHAR(180) NOT NULL,
+  message TEXT NOT NULL,
+  href VARCHAR(512),
+  entity_type VARCHAR(80),
+  entity_id VARCHAR(120),
+  read_at TIMESTAMPTZ(3),
+  emailed_at TIMESTAMPTZ(3),
+  email_error TEXT,
+  created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS complaints (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   protocol VARCHAR(32) NOT NULL UNIQUE,
@@ -162,6 +177,10 @@ CREATE INDEX IF NOT EXISTS admin_sessions_admin_id_idx ON admin_sessions(admin_i
 CREATE INDEX IF NOT EXISTS admin_sessions_expires_at_idx ON admin_sessions(expires_at);
 CREATE INDEX IF NOT EXISTS admin_invitations_email_idx ON admin_invitations(email);
 CREATE INDEX IF NOT EXISTS admin_invitations_expires_at_idx ON admin_invitations(expires_at);
+CREATE INDEX IF NOT EXISTS admin_notifications_admin_read_created_idx
+  ON admin_notifications(admin_id, read_at, created_at DESC);
+CREATE INDEX IF NOT EXISTS admin_notifications_entity_idx
+  ON admin_notifications(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS complaints_status_created_at_idx ON complaints(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS complaints_priority_idx ON complaints(priority);
 CREATE INDEX IF NOT EXISTS complaints_assigned_admin_id_idx ON complaints(assigned_admin_id);

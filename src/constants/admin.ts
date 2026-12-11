@@ -28,6 +28,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   COMPLAINT_UPDATED: "Denúncia atualizada",
   COMPLAINT_CLOSED: "Denúncia encerrada definitivamente",
   COMPLAINT_MESSAGE_ADDED: "Mensagem registrada na denúncia",
+  COMPLAINT_NOTIFICATIONS_CREATED: "Notificações da denúncia criadas",
   OUVIDORIA_STATUS_CHANGED: "Status da Ouvidoria atualizado",
   OUVIDORIA_UPDATED: "Atendimento da Ouvidoria atualizado",
   OUVIDORIA_RESPONSE_EMAIL_SENT: "Resposta da Ouvidoria enviada por e-mail",
@@ -39,6 +40,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   admin_session: "Sessão administrativa",
   complaint: "Denúncia",
   ouvidoria_manifestation: "Manifestação da Ouvidoria",
+  admin_notification: "Notificação administrativa",
 };
 
 export const AUTH_LIMITS = {
@@ -49,6 +51,7 @@ export const AUTH_LIMITS = {
 
 export const QUERY_KEYS = {
   dashboard: ["dashboard-administrativo"] as const,
+  notifications: ["notificacoes-administrativas"] as const,
   complaintDetail: (id: string) => ["denuncia", id] as const,
   admins: ["administradores"] as const,
   audit: ["auditoria"] as const,

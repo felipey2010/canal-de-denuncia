@@ -3,6 +3,7 @@
 import { ADMIN_ROLE_LABELS } from "@/constants/admin";
 import type { AdminUser, DashboardSection } from "@/types/admin";
 import { Menu } from "lucide-react";
+import { NotificationCenter } from "./notification-center";
 
 type DashboardHeaderProps = {
   title: DashboardSection;
@@ -36,14 +37,17 @@ export function DashboardHeader({ title, user, onOpenMenu }: DashboardHeaderProp
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-1.5 pr-3 text-left">
-        <span className="grid size-8 place-items-center rounded-lg bg-[#123c69] text-xs font-extrabold text-white">
-          {getUserInitials(user.name)}
-        </span>
-        <span className="hidden sm:block">
-          <strong className="block text-xs text-[#082544]">{user.name}</strong>
-          <small className="text-[10px] text-slate-500">{ADMIN_ROLE_LABELS[user.role] ?? user.role}</small>
-        </span>
+      <div className="flex items-center gap-3">
+        <NotificationCenter />
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-1.5 pr-3 text-left">
+          <span className="grid size-8 place-items-center rounded-lg bg-[#123c69] text-xs font-extrabold text-white">
+            {getUserInitials(user.name)}
+          </span>
+          <span className="hidden sm:block">
+            <strong className="block text-xs text-[#082544]">{user.name}</strong>
+            <small className="text-[10px] text-slate-500">{ADMIN_ROLE_LABELS[user.role] ?? user.role}</small>
+          </span>
+        </div>
       </div>
     </header>
   );
