@@ -9,13 +9,16 @@ import {
 } from "@/constants/complaints";
 import { ROUTES } from "@/constants/routes";
 import { useComplaintDetail } from "@/hooks/use-complaint-detail";
+import { AttachmentPreviewDialog } from "./attachment-preview-dialog";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   ArrowLeft,
   CalendarDays,
   Clock3,
+  Download,
   FileText,
+  Eye,
   History,
   LockKeyhole,
   MapPin,
@@ -80,6 +83,12 @@ export function ComplaintDetailView({ id }: { id: string }) {
     setCloseReason,
     closeComplaint,
     isClosing,
+    downloadAttachment,
+    downloadingAttachmentId,
+    previewAttachment,
+    previewingAttachmentId,
+    attachmentPreview,
+    closeAttachmentPreview,
   } = useComplaintDetail(id);
 
   if (isLoading) {
@@ -383,6 +392,26 @@ export function ComplaintDetailView({ id }: { id: string }) {
                   <p className="mt-1 text-xs text-slate-400">
                     {item.mimeType} · {formatFileSize(item.sizeBytes)} · {formatDate(item.createdAt, false)}
                   </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => previewAttachment(item)}
+                      disabled={Boolean(previewingAttachmentId)}
+                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#123c69] px-3 text-xs font-bold text-white disabled:opacity-50"
+                    >
+                      <Eye size={14} />
+                      {previewingAttachmentId === item.id ? "Abrindo..." : "Visualizar"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadAttachment(item)}
+                      disabled={Boolean(downloadingAttachmentId)}
+                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-[#123c69] disabled:opacity-50"
+                    >
+                      <Download size={14} />
+                      {downloadingAttachmentId === item.id ? "Baixando..." : "Baixar"}
+                    </button>
+                  </div>
                 </div>
               ))}
               {complaint.attachments.length === 0 && <p className="text-sm text-slate-500">Nenhum anexo enviado.</p>}
@@ -405,6 +434,16 @@ export function ComplaintDetailView({ id }: { id: string }) {
           </section>
         </aside>
       </div>
+
+      {attachmentPreview && (
+        <AttachmentPreviewDialog
+          attachment={attachmentPreview.attachment}
+          url={attachmentPreview.url}
+          isDownloading={downloadingAttachmentId === attachmentPreview.attachment.id}
+          onClose={closeAttachmentPreview}
+          onDownload={() => downloadAttachment(attachmentPreview.attachment)}
+        />
+      )}
 
       {closeDialogOpen && !isClosed && (
         <div

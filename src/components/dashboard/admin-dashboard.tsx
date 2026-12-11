@@ -3,6 +3,7 @@
 import { useAdminDashboard } from "@/contexts/admin-dashboard-context";
 import { ComplaintsTable } from "./complaints-table";
 import { DashboardOverview } from "./dashboard-overview";
+import { DashboardOuvidoriaOverview } from "./dashboard-ouvidoria-overview";
 
 export function AdminDashboard() {
   const { searchQuery, setSearchQuery, data, isLoading, isError, error } = useAdminDashboard();
@@ -30,6 +31,7 @@ export function AdminDashboard() {
         query={searchQuery}
         onQueryChange={setSearchQuery}
       />
+      <DashboardOuvidoriaOverview data={data.ouvidoria} />
     </>
   );
 }

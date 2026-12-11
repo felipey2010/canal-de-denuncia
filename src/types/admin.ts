@@ -45,6 +45,29 @@ export type DashboardComplaint = {
   status: string;
 };
 
+export type DashboardOuvidoriaItem = {
+  id: string;
+  protocol: string;
+  type: string;
+  typeLabel: string;
+  subject: string;
+  status: string;
+  createdAt: string;
+};
+
+export type DashboardOuvidoriaData = {
+  stats: {
+    total: number;
+    received: number;
+    inAnalysis: number;
+    answered: number;
+    thisMonth: number;
+    responsePercentage: number;
+  };
+  types: Array<{ type: string; label: string; count: number; percentage: number }>;
+  manifestations: DashboardOuvidoriaItem[];
+};
+
 export type ComplaintsResponse = {
   data: DashboardComplaint[];
   pagination: PaginationMeta;
@@ -64,6 +87,7 @@ export type DashboardData = {
   monthlyVolume: Array<{ key: string; label: string; count: number }>;
   categories: Array<{ category: string; label: string; count: number; percentage: number }>;
   complaints: DashboardComplaint[];
+  ouvidoria: DashboardOuvidoriaData;
 };
 
 export type DashboardSection = "Visão geral" | "Denúncias" | "Ouvidoria" | "Administradores" | "Auditoria";

@@ -15,6 +15,7 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "db:bootstrap-admin": "node scripts/bootstrap-admin.mjs",
+    "google-drive:authorize": "node scripts/google-drive-authorize.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {

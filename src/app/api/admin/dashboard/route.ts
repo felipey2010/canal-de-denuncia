@@ -1,4 +1,5 @@
 import { COMPLAINT_CATEGORY_LABELS } from "@/constants/complaints";
+import { OUVIDORIA_TYPE_LABELS } from "@/constants/ouvidoria";
 import { handleAdminApiError } from "@/lib/api-response";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -37,6 +38,13 @@ export async function GET(request: NextRequest) {
       volumeRecords,
       categoryGroups,
       complaints,
+      ouvidoriaTotal,
+      ouvidoriaReceived,
+      ouvidoriaInAnalysis,
+      ouvidoriaAnswered,
+      ouvidoriaThisMonth,
+      ouvidoriaTypeGroups,
+      ouvidoriaManifestations,
     ] = await Promise.all([
       prisma.complaints.count(),
       prisma.complaints.count({ where: { status: { in: ["received", "triage"] } } }),
@@ -61,6 +69,24 @@ export async function GET(request: NextRequest) {
           created_at: true,
           priority: true,
           status: true,
+        },
+      }),
+      prisma.ouvidoria_manifestations.count(),
+      prisma.ouvidoria_manifestations.count({ where: { status: "received" } }),
+      prisma.ouvidoria_manifestations.count({ where: { status: "in_analysis" } }),
+      prisma.ouvidoria_manifestations.count({ where: { status: "answered" } }),
+      prisma.ouvidoria_manifestations.count({ where: { created_at: { gte: currentMonthStart } } }),
+      prisma.ouvidoria_manifestations.groupBy({ by: ["type"], _count: { _all: true } }),
+      prisma.ouvidoria_manifestations.findMany({
+        take: 6,
+        orderBy: { created_at: "desc" },
+        select: {
+          id: true,
+          protocol: true,
+          type: true,
+          subject: true,
+          status: true,
+          created_at: true,
         },
       }),
     ]);
@@ -106,6 +132,33 @@ export async function GET(request: NextRequest) {
           priority: complaint.priority,
           status: complaint.status,
         })),
+        ouvidoria: {
+          stats: {
+            total: ouvidoriaTotal,
+            received: ouvidoriaReceived,
+            inAnalysis: ouvidoriaInAnalysis,
+            answered: ouvidoriaAnswered,
+            thisMonth: ouvidoriaThisMonth,
+            responsePercentage: ouvidoriaTotal === 0 ? 0 : Math.round((ouvidoriaAnswered / ouvidoriaTotal) * 100),
+          },
+          types: ouvidoriaTypeGroups
+            .map((group) => ({
+              type: group.type,
+              label: OUVIDORIA_TYPE_LABELS[group.type] ?? group.type,
+              count: group._count._all,
+              percentage: ouvidoriaTotal === 0 ? 0 : Math.round((group._count._all / ouvidoriaTotal) * 100),
+            }))
+            .sort((first, second) => second.count - first.count),
+          manifestations: ouvidoriaManifestations.map((manifestation) => ({
+            id: manifestation.id,
+            protocol: manifestation.protocol,
+            type: manifestation.type,
+            typeLabel: OUVIDORIA_TYPE_LABELS[manifestation.type] ?? manifestation.type,
+            subject: manifestation.subject,
+            status: manifestation.status,
+            createdAt: manifestation.created_at,
+          })),
+        },
       },
     });
   } catch (error) {

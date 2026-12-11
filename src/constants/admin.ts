@@ -28,6 +28,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   COMPLAINT_UPDATED: "Denúncia atualizada",
   COMPLAINT_CLOSED: "Denúncia encerrada definitivamente",
   COMPLAINT_MESSAGE_ADDED: "Mensagem registrada na denúncia",
+  COMPLAINT_ATTACHMENT_DOWNLOADED: "Anexo da denúncia baixado",
+  COMPLAINT_ATTACHMENT_VIEWED: "Anexo da denúncia visualizado",
   COMPLAINT_NOTIFICATIONS_CREATED: "Notificações da denúncia criadas",
   COMPLAINT_NOTIFICATION_EMAIL_SENT: "Notificação da denúncia enviada por e-mail",
   COMPLAINT_NOTIFICATION_EMAIL_RETRY_SCHEDULED: "Nova tentativa de e-mail da denúncia agendada",
@@ -42,6 +44,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   admin_user: "Administrador",
   admin_session: "Sessão administrativa",
   complaint: "Denúncia",
+  complaint_attachment: "Anexo da denúncia",
   ouvidoria_manifestation: "Manifestação da Ouvidoria",
   admin_notification: "Notificação administrativa",
 };

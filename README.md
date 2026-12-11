@@ -53,6 +53,16 @@ As notificações usam Resend quando `RESEND_API_KEY` está configurada, ou Brev
 
 Os e-mails de novas denúncias são gravados em uma fila persistente no PostgreSQL e possuem até cinco tentativas. Configure `CRON_SECRET` e agende uma chamada periódica para `POST /api/cron/notificacoes` com o cabeçalho `Authorization: Bearer <CRON_SECRET>`. O painel também tenta processar tarefas pendentes quando um administrador consulta as notificações.
 
+## Anexos no Google Drive
+
+Os anexos das denúncias são enviados pelo servidor para uma pasta privada do Google Drive. Configure uma conta dedicada, crie um cliente OAuth do tipo aplicativo para computador e cadastre `http://localhost:53682/oauth2callback` como URL de retorno. Depois, configure `GOOGLE_DRIVE_CLIENT_ID` e `GOOGLE_DRIVE_CLIENT_SECRET` e execute:
+
+```bash
+npm run google-drive:authorize
+```
+
+Salve o refresh token exibido em `GOOGLE_DRIVE_REFRESH_TOKEN` e informe o identificador da pasta privada em `GOOGLE_DRIVE_FOLDER_ID`. Os arquivos não recebem permissão pública; downloads administrativos passam pela API autenticada e são registrados na auditoria.
+
 ## Banco de dados
 
 O projeto usa PostgreSQL com Prisma ORM. A conexão é lida da variável `DATABASE_URL` já configurada no arquivo `.env`.

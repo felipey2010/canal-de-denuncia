@@ -4,6 +4,8 @@ import {
   REPORTER_RELATIONSHIP_BY_LABEL,
 } from "@/constants/complaints";
 import { admin_status as AdminStatus } from "@/generated/prisma/enums";
+import { AttachmentValidationError, validateComplaintAttachments } from "@/lib/complaint-attachments";
+import { deleteGoogleDriveFile, GoogleDriveError, uploadGoogleDriveFile } from "@/lib/google-drive";
 import { processPendingNotificationEmails } from "@/lib/notification-email-jobs";
 import { prisma } from "@/lib/prisma";
 import { generateAccessPassword, hashSecret } from "@/lib/server-secret";
@@ -11,9 +13,12 @@ import { complaintApiSchema } from "@/schemas/complaint";
 import { randomInt } from "node:crypto";
 import { after } from "next/server";
 
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
+  const uploadedFileIds: string[] = [];
   try {
-    const body: unknown = await request.json();
+    const { body, files } = await parseComplaintRequest(request);
     const parsed = complaintApiSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -34,6 +39,31 @@ export async function POST(request: Request) {
     const accessPassword = generateAccessPassword();
     const contact = parsed.data.contact.trim() || null;
     const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? process.env.FRONTEND_URL)?.replace(/\/$/, "");
+    const validatedAttachments = await validateComplaintAttachments(files);
+    const uploadedAttachments: Array<{
+      fileName: string;
+      storageKey: string;
+      mimeType: string;
+      size: number;
+      checksum: string;
+    }> = [];
+
+    for (const attachment of validatedAttachments) {
+      const uploaded = await uploadGoogleDriveFile({
+        fileName: attachment.fileName,
+        mimeType: attachment.mimeType,
+        bytes: attachment.bytes,
+        protocol,
+      });
+      uploadedFileIds.push(uploaded.id);
+      uploadedAttachments.push({
+        fileName: attachment.fileName,
+        storageKey: uploaded.id,
+        mimeType: attachment.mimeType,
+        size: attachment.size,
+        checksum: attachment.checksum,
+      });
+    }
 
     const { complaint, administrators } = await prisma.$transaction(async (transaction) => {
       const createdComplaint = await transaction.complaints.create({
@@ -58,6 +88,19 @@ export async function POST(request: Request) {
         },
         select: { id: true, protocol: true, category: true, created_at: true },
       });
+
+      if (uploadedAttachments.length > 0) {
+        await transaction.complaint_attachments.createMany({
+          data: uploadedAttachments.map((attachment) => ({
+            complaint_id: createdComplaint.id,
+            file_name: attachment.fileName,
+            storage_key: attachment.storageKey,
+            mime_type: attachment.mimeType,
+            size_bytes: BigInt(attachment.size),
+            checksum: attachment.checksum,
+          })),
+        });
+      }
 
       const activeAdministrators = await transaction.admin_users.findMany({
         where: { status: AdminStatus.active },
@@ -123,10 +166,38 @@ export async function POST(request: Request) {
       },
       { status: 201 },
     );
-  } catch {
+  } catch (error) {
+    await Promise.all(uploadedFileIds.map((fileId) => deleteGoogleDriveFile(fileId)));
+    if (error instanceof AttachmentValidationError) {
+      return Response.json({ message: error.message }, { status: 400 });
+    }
+    if (error instanceof GoogleDriveError) {
+      return Response.json({ message: error.message }, { status: error.code === "CONFIGURATION" ? 503 : 502 });
+    }
     return Response.json(
       { message: "Não foi possível registrar a denúncia. Tente novamente mais tarde." },
       { status: 500 },
     );
   }
+}
+
+async function parseComplaintRequest(request: Request) {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!contentType.includes("multipart/form-data")) {
+    return { body: (await request.json()) as unknown, files: [] as File[] };
+  }
+
+  const formData = await request.formData();
+  const payload = formData.get("payload");
+  if (typeof payload !== "string") {
+    throw new AttachmentValidationError("Os dados da denúncia não foram informados corretamente.");
+  }
+  let body: unknown;
+  try {
+    body = JSON.parse(payload) as unknown;
+  } catch {
+    throw new AttachmentValidationError("Os dados da denúncia são inválidos.");
+  }
+  const files = formData.getAll("files").filter((entry): entry is File => entry instanceof File);
+  return { body, files };
 }

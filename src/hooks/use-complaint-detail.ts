@@ -4,10 +4,10 @@ import { QUERY_KEYS } from "@/constants/admin";
 import { API_ROUTES } from "@/constants/routes";
 import { useAdminDashboard } from "@/contexts/admin-dashboard-context";
 import { useAuth } from "@/contexts/auth-context";
-import { apiRequest } from "@/lib/api-client";
-import type { ComplaintDetail } from "@/types/admin";
+import { apiBlobRequest, apiRequest } from "@/lib/api-client";
+import type { ComplaintAttachmentItem, ComplaintDetail } from "@/types/admin";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 export function useComplaintDetail(id: string) {
@@ -22,6 +22,18 @@ export function useComplaintDetail(id: string) {
   const [message, setMessage] = useState("");
   const [messageVisibleToReporter, setMessageVisibleToReporter] = useState(true);
   const [closeReason, setCloseReason] = useState("");
+  const [attachmentPreview, setAttachmentPreview] = useState<{
+    attachment: ComplaintAttachmentItem;
+    url: string;
+  } | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
+
+  useEffect(
+    () => () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    },
+    [],
+  );
 
   const query = useQuery({
     queryKey: QUERY_KEYS.complaintDetail(id),
@@ -105,6 +117,43 @@ export function useComplaintDetail(id: string) {
     onError: (error) => toast.error(error.message),
   });
 
+  const attachmentMutation = useMutation({
+    mutationFn: (attachment: ComplaintAttachmentItem) =>
+      apiBlobRequest(
+        API_ROUTES.admin.complaintAttachment(id, attachment.id),
+        undefined,
+        "Não foi possível baixar o anexo.",
+      ),
+    onSuccess: (file, attachment) => {
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = attachment.fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast.success("Anexo baixado com sucesso.");
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const attachmentPreviewMutation = useMutation({
+    mutationFn: (attachment: ComplaintAttachmentItem) =>
+      apiBlobRequest(
+        `${API_ROUTES.admin.complaintAttachment(id, attachment.id)}?mode=preview`,
+        undefined,
+        "Não foi possível visualizar o anexo.",
+      ),
+    onSuccess: (file, attachment) => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      const url = URL.createObjectURL(file);
+      previewUrlRef.current = url;
+      setAttachmentPreview({ attachment, url });
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
   const canManage = user?.role === "super_admin" || user?.role === "admin" || user?.role === "analyst";
 
   return {
@@ -142,5 +191,15 @@ export function useComplaintDetail(id: string) {
       }
     },
     isClosing: closeMutation.isPending,
+    downloadAttachment: (attachment: ComplaintAttachmentItem) => attachmentMutation.mutate(attachment),
+    downloadingAttachmentId: attachmentMutation.isPending ? attachmentMutation.variables?.id : undefined,
+    previewAttachment: (attachment: ComplaintAttachmentItem) => attachmentPreviewMutation.mutate(attachment),
+    previewingAttachmentId: attachmentPreviewMutation.isPending ? attachmentPreviewMutation.variables?.id : undefined,
+    attachmentPreview,
+    closeAttachmentPreview: () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+      setAttachmentPreview(null);
+    },
   };
 }

@@ -31,6 +31,7 @@ export const API_ROUTES = {
     notifications: "/api/admin/notificacoes",
     complaintDetail: (id: string) => `/api/admin/denuncias/${id}`,
     complaintMessages: (id: string) => `/api/admin/denuncias/${id}/mensagens`,
+    complaintAttachment: (id: string, attachmentId: string) => `/api/admin/denuncias/${id}/anexos/${attachmentId}`,
     closeComplaint: (id: string) => `/api/admin/denuncias/${id}/encerrar`,
     ouvidoria: "/api/admin/ouvidoria",
     ouvidoriaDetail: (id: string) => `/api/admin/ouvidoria/${id}`,

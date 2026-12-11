@@ -40,10 +40,13 @@ async function renewAccessToken() {
 }
 
 async function fetchWithSession(url: string, init?: RequestInit) {
+  const headers = new Headers(init?.headers);
+  const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
+  if (!isFormData && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const requestInit: RequestInit = {
     ...init,
     credentials: init?.credentials ?? "same-origin",
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    headers,
   };
   let response = await fetch(url, requestInit);
 

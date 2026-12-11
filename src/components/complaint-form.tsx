@@ -3,8 +3,10 @@
 import { ComplaintReceiptStep } from "@/components/complaint/complaint-receipt-step";
 import { ComplaintReviewStep } from "@/components/complaint/complaint-review-step";
 import { ComplaintStepIndicator } from "@/components/complaint/complaint-step-indicator";
+import { AttachmentLocalPreviewGrid } from "@/components/complaint/attachment-local-preview";
 import { PublicShell } from "@/components/public-shell";
 import { COMPLAINT_CATEGORY_OPTIONS, REPORTER_RELATIONSHIP_OPTIONS } from "@/constants/complaints";
+import { ATTACHMENT_ACCEPT } from "@/constants/attachments";
 import { useComplaintForm } from "@/hooks/use-complaint-form";
 import { CheckCircle2, EyeOff, FileUp, Info, MessageSquareText } from "lucide-react";
 
@@ -19,6 +21,7 @@ export function ComplaintForm() {
     copied,
     credentials,
     submittedAt,
+    files,
     form,
     data,
     isSubmitting,
@@ -27,6 +30,8 @@ export function ComplaintForm() {
     goToReview,
     submitComplaint,
     copyCredentials,
+    addFiles,
+    removeFile,
   } = useComplaintForm();
 
   const {
@@ -164,11 +169,21 @@ export function ComplaintForm() {
                   <span>
                     Adicionar evidências{" "}
                     <small className="mt-1 block font-medium text-slate-400">
-                      PDF, imagens, áudios ou vídeos · até 20 MB
+                      PDF, imagens, áudios ou vídeos · até 5 arquivos, 20 MB cada
                     </small>
                   </span>
-                  <input type="file" className="sr-only" multiple />
+                  <input
+                    type="file"
+                    className="sr-only"
+                    multiple
+                    accept={ATTACHMENT_ACCEPT}
+                    onChange={(event) => {
+                      addFiles(event.target.files);
+                      event.target.value = "";
+                    }}
+                  />
                 </label>
+                <AttachmentLocalPreviewGrid files={files} onRemove={removeFile} />
               </section>
 
               <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -210,6 +225,7 @@ export function ComplaintForm() {
           {step === 2 && (
             <ComplaintReviewStep
               data={data}
+              files={files}
               isSubmitting={isSubmitting}
               onBack={() => setStep(1)}
               onConfirm={submitComplaint}

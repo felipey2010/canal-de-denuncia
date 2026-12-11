@@ -1,16 +1,18 @@
 "use client";
 
 import type { ComplaintFormValues } from "@/schemas/complaint";
+import { AttachmentLocalPreviewGrid } from "./attachment-local-preview";
 import { ChevronLeft, Send, ShieldCheck } from "lucide-react";
 
 type ComplaintReviewStepProps = {
   data: Partial<ComplaintFormValues>;
+  files: File[];
   isSubmitting: boolean;
   onBack: () => void;
   onConfirm: () => void;
 };
 
-export function ComplaintReviewStep({ data, isSubmitting, onBack, onConfirm }: ComplaintReviewStepProps) {
+export function ComplaintReviewStep({ data, files, isSubmitting, onBack, onConfirm }: ComplaintReviewStepProps) {
   const fields: Array<[string, string | undefined]> = [
     ["Tipo de ocorrência", data.category],
     ["Relação com a empresa", data.relation],
@@ -40,6 +42,16 @@ export function ComplaintReviewStep({ data, isSubmitting, onBack, onConfirm }: C
           <div className="rounded-xl bg-slate-50 p-4 sm:col-span-2">
             <dt className="text-xs font-bold uppercase tracking-wide text-slate-400">Descrição</dt>
             <dd className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{data.description}</dd>
+          </div>
+          <div className="rounded-xl bg-slate-50 p-4 sm:col-span-2">
+            <dt className="text-xs font-bold uppercase tracking-wide text-slate-400">Anexos</dt>
+            <dd className="mt-2">
+              {files.length === 0 ? (
+                <span className="text-sm font-semibold text-slate-700">Nenhum anexo selecionado</span>
+              ) : (
+                <AttachmentLocalPreviewGrid files={files} />
+              )}
+            </dd>
           </div>
         </dl>
       </div>
