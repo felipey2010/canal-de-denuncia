@@ -2,39 +2,61 @@
 
 import { QUERY_KEYS } from "@/constants/admin";
 import { API_ROUTES } from "@/constants/routes";
+import { apiRequest } from "@/lib/api-client";
 import type { AdminNotificationsResponse } from "@/types/notification";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-async function fetchNotifications() {
-  const response = await fetch(API_ROUTES.admin.notifications, { credentials: "include" });
-  const payload = (await response.json()) as AdminNotificationsResponse & { message?: string };
-  if (!response.ok) throw new Error(payload.message ?? "Não foi possível carregar as notificações.");
-  return payload;
+async function fetchNotifications(page: number) {
+  const params = new URLSearchParams({ page: String(page), pageSize: "15" });
+  return apiRequest<AdminNotificationsResponse>(`${API_ROUTES.admin.notifications}?${params}`);
 }
 
 async function markNotificationRead(input: { id?: string; markAll?: boolean }) {
-  const response = await fetch(API_ROUTES.admin.notifications, {
+  return apiRequest<{ message?: string }>(API_ROUTES.admin.notifications, {
     method: "PATCH",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
-  const payload = (await response.json()) as { message?: string };
-  if (!response.ok) throw new Error(payload.message ?? "Não foi possível atualizar a notificação.");
-  return payload;
 }
 
-export function useAdminNotifications() {
+export function useAdminNotifications(page: number) {
   const queryClient = useQueryClient();
   const query = useQuery({
-    queryKey: QUERY_KEYS.notifications,
-    queryFn: fetchNotifications,
+    queryKey: [...QUERY_KEYS.notifications, page],
+    queryFn: () => fetchNotifications(page),
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
   });
   const mutation = useMutation({
     mutationFn: markNotificationRead,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications }),
+    onMutate: async (input) => {
+      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.notifications });
+      const snapshots = queryClient.getQueriesData<AdminNotificationsResponse>({ queryKey: QUERY_KEYS.notifications });
+      const targetWasUnread = input.id
+        ? snapshots.some(([, value]) => value?.data.some((item) => item.id === input.id && item.readAt === null))
+        : false;
+      const readAt = new Date().toISOString();
+
+      queryClient.setQueriesData<AdminNotificationsResponse>({ queryKey: QUERY_KEYS.notifications }, (current) => {
+        if (!current) return current;
+        if (input.markAll) {
+          return {
+            ...current,
+            unreadCount: 0,
+            data: current.data.map((item) => ({ ...item, readAt: item.readAt ?? readAt })),
+          };
+        }
+        return {
+          ...current,
+          unreadCount: targetWasUnread ? Math.max(0, current.unreadCount - 1) : current.unreadCount,
+          data: current.data.map((item) => (item.id === input.id ? { ...item, readAt: item.readAt ?? readAt } : item)),
+        };
+      });
+      return { snapshots };
+    },
+    onError: (_error, _input, context) => {
+      context?.snapshots.forEach(([key, value]) => queryClient.setQueryData(key, value));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications }),
   });
 
   return {

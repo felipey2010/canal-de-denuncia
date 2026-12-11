@@ -4,8 +4,9 @@ import { QUERY_KEYS } from "@/constants/admin";
 import { API_ROUTES } from "@/constants/routes";
 import { apiRequest } from "@/lib/api-client";
 import type { AdminAccount } from "@/types/admin";
+import type { PaginationMeta } from "@/types/pagination";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { toast } from "sonner";
 
 const INITIAL_FORM = { name: "", email: "", role: "analyst" };
@@ -18,10 +19,17 @@ export function useAdminManagement() {
   const [editForm, setEditForm] = useState({ role: "analyst", status: "active" });
   const [resetTarget, setResetTarget] = useState<AdminAccount | null>(null);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const deferredSearch = useDeferredValue(search.trim());
 
   const adminsQuery = useQuery({
-    queryKey: QUERY_KEYS.admins,
-    queryFn: () => apiRequest<{ data: AdminAccount[] }>(API_ROUTES.admin.admins),
+    queryKey: [...QUERY_KEYS.admins, page, deferredSearch],
+    queryFn: () => {
+      const params = new URLSearchParams({ page: String(page), pageSize: "20" });
+      if (deferredSearch) params.set("q", deferredSearch);
+      return apiRequest<{ data: AdminAccount[]; pagination: PaginationMeta }>(`${API_ROUTES.admin.admins}?${params}`);
+    },
+    placeholderData: (previousData) => previousData,
   });
 
   const createMutation = useMutation({
@@ -64,9 +72,7 @@ export function useAdminManagement() {
     onError: (error) => toast.error(error.message),
   });
 
-  const admins = (adminsQuery.data?.data ?? []).filter((admin) =>
-    `${admin.name} ${admin.email} ${admin.role} ${admin.status}`.toLowerCase().includes(search.toLowerCase()),
-  );
+  const admins = adminsQuery.data?.data ?? [];
 
   return {
     modalOpen,
@@ -94,6 +100,12 @@ export function useAdminManagement() {
     updateAdmin: () => updateMutation.mutate(),
     isUpdating: updateMutation.isPending,
     search,
-    setSearch,
+    setSearch: (value: string) => {
+      setSearch(value);
+      setPage(1);
+    },
+    pagination: adminsQuery.data?.pagination,
+    setPage,
+    isFetching: adminsQuery.isFetching,
   };
 }

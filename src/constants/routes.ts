@@ -27,6 +27,7 @@ export const API_ROUTES = {
   },
   admin: {
     dashboard: "/api/admin/dashboard",
+    complaints: "/api/admin/denuncias",
     notifications: "/api/admin/notificacoes",
     complaintDetail: (id: string) => `/api/admin/denuncias/${id}`,
     complaintMessages: (id: string) => `/api/admin/denuncias/${id}/mensagens`,

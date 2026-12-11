@@ -4,8 +4,7 @@ import {
   REPORTER_RELATIONSHIP_BY_LABEL,
 } from "@/constants/complaints";
 import { admin_status as AdminStatus } from "@/generated/prisma/enums";
-import { writeAuditLog } from "@/lib/audit";
-import { sendNewComplaintEmail } from "@/lib/email";
+import { processPendingNotificationEmails } from "@/lib/notification-email-jobs";
 import { prisma } from "@/lib/prisma";
 import { generateAccessPassword, hashSecret } from "@/lib/server-secret";
 import { complaintApiSchema } from "@/schemas/complaint";
@@ -34,6 +33,7 @@ export async function POST(request: Request) {
     const protocol = `VS-${new Date().getFullYear()}-${randomInt(100000, 1000000)}`;
     const accessPassword = generateAccessPassword();
     const contact = parsed.data.contact.trim() || null;
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? process.env.FRONTEND_URL)?.replace(/\/$/, "");
 
     const { complaint, administrators } = await prisma.$transaction(async (transaction) => {
       const createdComplaint = await transaction.complaints.create({
@@ -65,24 +65,51 @@ export async function POST(request: Request) {
       });
 
       if (activeAdministrators.length > 0) {
-        await transaction.admin_notifications.createMany({
-          data: activeAdministrators.map((administrator) => ({
-            admin_id: administrator.id,
-            type: "complaint_created",
-            title: "Nova denúncia recebida",
-            message: `${createdComplaint.protocol} · ${COMPLAINT_CATEGORY_LABELS[createdComplaint.category]}`,
-            href: `/admin/denuncias/${createdComplaint.id}`,
-            entity_type: "complaint",
-            entity_id: createdComplaint.id,
-          })),
-        });
+        await Promise.all(
+          activeAdministrators.map((administrator) => {
+            const href = `/admin/denuncias/${createdComplaint.id}`;
+            return transaction.admin_notifications.create({
+              data: {
+                admin_id: administrator.id,
+                type: "complaint_created",
+                title: "Nova denúncia recebida",
+                message: `${createdComplaint.protocol} · ${COMPLAINT_CATEGORY_LABELS[createdComplaint.category]}`,
+                href,
+                entity_type: "complaint",
+                entity_id: createdComplaint.id,
+                notification_email_jobs: {
+                  create: {
+                    admin_id: administrator.id,
+                    payload: {
+                      name: administrator.name,
+                      email: administrator.email,
+                      protocol: createdComplaint.protocol,
+                      category: COMPLAINT_CATEGORY_LABELS[createdComplaint.category],
+                      createdAt: createdComplaint.created_at.toISOString(),
+                      href: siteUrl ? `${siteUrl}${href}` : null,
+                    },
+                  },
+                },
+              },
+            });
+          }),
+        );
       }
+
+      await transaction.audit_logs.create({
+        data: {
+          action: "COMPLAINT_NOTIFICATIONS_CREATED",
+          entity_type: "complaint",
+          entity_id: createdComplaint.id,
+          metadata: { inAppRecipients: activeAdministrators.length, emailJobs: activeAdministrators.length },
+        },
+      });
 
       return { complaint: createdComplaint, administrators: activeAdministrators };
     });
 
     after(async () => {
-      await notifyAdministratorsByEmail({ complaint, administrators });
+      await processPendingNotificationEmails(Math.max(administrators.length, 1));
     });
 
     return Response.json(
@@ -102,70 +129,4 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
-}
-
-async function notifyAdministratorsByEmail(input: {
-  complaint: {
-    id: string;
-    protocol: string;
-    category: keyof typeof COMPLAINT_CATEGORY_LABELS;
-    created_at: Date;
-  };
-  administrators: { id: string; name: string; email: string }[];
-}) {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? process.env.FRONTEND_URL)?.replace(/\/$/, "");
-  const href = siteUrl ? `${siteUrl}/admin/denuncias/${input.complaint.id}` : undefined;
-  let emailsSent = 0;
-  let emailsFailed = 0;
-
-  await Promise.all(
-    input.administrators.map(async (administrator) => {
-      try {
-        await sendNewComplaintEmail({
-          name: administrator.name,
-          email: administrator.email,
-          protocol: input.complaint.protocol,
-          category: COMPLAINT_CATEGORY_LABELS[input.complaint.category],
-          createdAt: input.complaint.created_at,
-          href,
-        });
-        emailsSent += 1;
-        await prisma.admin_notifications
-          .updateMany({
-            where: {
-              admin_id: administrator.id,
-              type: "complaint_created",
-              entity_id: input.complaint.id,
-            },
-            data: { emailed_at: new Date(), email_error: null },
-          })
-          .catch(() => undefined);
-      } catch (error) {
-        emailsFailed += 1;
-        await prisma.admin_notifications
-          .updateMany({
-            where: {
-              admin_id: administrator.id,
-              type: "complaint_created",
-              entity_id: input.complaint.id,
-            },
-            data: {
-              email_error: (error instanceof Error ? error.message : "Falha desconhecida").slice(0, 1000),
-            },
-          })
-          .catch(() => undefined);
-      }
-    }),
-  );
-
-  await writeAuditLog({
-    action: "COMPLAINT_NOTIFICATIONS_CREATED",
-    entityType: "complaint",
-    entityId: input.complaint.id,
-    metadata: {
-      inAppRecipients: input.administrators.length,
-      emailsSent,
-      emailsFailed,
-    },
-  }).catch(() => undefined);
 }

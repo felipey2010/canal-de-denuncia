@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { PaginationMeta } from "./pagination";
 
 export type AdminUser = {
   id: string;
@@ -42,6 +43,11 @@ export type DashboardComplaint = {
   createdAt: string;
   priority: string;
   status: string;
+};
+
+export type ComplaintsResponse = {
+  data: DashboardComplaint[];
+  pagination: PaginationMeta;
 };
 
 export type DashboardData = {

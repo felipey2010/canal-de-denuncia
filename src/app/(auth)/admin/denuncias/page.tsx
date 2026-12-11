@@ -1,10 +1,10 @@
 "use client";
 
 import { ComplaintsTable } from "@/components/dashboard/complaints-table";
-import { useAdminDashboard } from "@/contexts/admin-dashboard-context";
+import { useComplaintsManagement } from "@/hooks/use-complaints-management";
 
 export default function AdminComplaintsPage() {
-  const { data, isLoading, isError, error, searchQuery, setSearchQuery } = useAdminDashboard();
+  const { data, isLoading, isError, error, isFetching, search, setSearch, setPage } = useComplaintsManagement();
 
   if (isLoading) {
     return (
@@ -15,9 +15,7 @@ export default function AdminComplaintsPage() {
   }
 
   if (isError) {
-    return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{error?.message}</div>
-    );
+    return <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{error?.message}</div>;
   }
 
   if (!data) return null;
@@ -25,9 +23,13 @@ export default function AdminComplaintsPage() {
   return (
     <ComplaintsTable
       title="Denúncias"
-      complaints={data.complaints}
-      query={searchQuery}
-      onQueryChange={setSearchQuery}
+      complaints={data.data}
+      query={search}
+      onQueryChange={setSearch}
+      pagination={data.pagination}
+      onPageChange={setPage}
+      isFetching={isFetching}
+      filterLocally={false}
     />
   );
 }

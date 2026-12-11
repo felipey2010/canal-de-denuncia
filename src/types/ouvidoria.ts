@@ -34,6 +34,13 @@ export type OuvidoriaAssignableAdmin = {
   role: string;
 };
 
+export type OuvidoriaListResponse = {
+  data: OuvidoriaManifestation[];
+  assignableAdmins: OuvidoriaAssignableAdmin[];
+  pagination: PaginationMeta;
+  totals: { total: number; received: number; inAnalysis: number; answered: number };
+};
+
 export type OuvidoriaDraft = {
   status: string;
   assignedAdminId: string;
@@ -48,3 +55,4 @@ export type UpdateOuvidoriaPayload = {
   response?: string;
   internalNotes?: string;
 };
+import type { PaginationMeta } from "./pagination";

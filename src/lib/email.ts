@@ -14,35 +14,7 @@ export async function sendCredentialsEmail(input: CredentialsEmail) {
     <p>Sua conta administrativa foi ${action}. Use a senha temporária abaixo:</p>
     <p style="font-size:20px;font-weight:700;letter-spacing:2px">${escapeHtml(input.temporaryPassword)}</p>
     <p>Ao entrar, será obrigatório cadastrar uma nova senha. Não compartilhe esta credencial.</p>`;
-  const from = process.env.SMTP_FROM;
-  if (!from) throw new Error("SMTP_FROM não está configurado.");
-
-  if (process.env.RESEND_API_KEY) {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [input.email], subject, html }),
-    });
-    if (!response.ok) throw new Error("Falha ao enviar e-mail pelo Resend.");
-    return;
-  }
-
-  if (process.env.BREVO_API_KEY) {
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: { "api-key": process.env.BREVO_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sender: parseSender(from),
-        to: [{ email: input.email, name: input.name }],
-        subject,
-        htmlContent: html,
-      }),
-    });
-    if (!response.ok) throw new Error("Falha ao enviar e-mail pelo Brevo.");
-    return;
-  }
-
-  throw new Error("Nenhum provedor de e-mail está configurado.");
+  await sendEmail({ to: input.email, name: input.name, subject, html });
 }
 
 export async function sendOuvidoriaResponseEmail(input: {
@@ -99,6 +71,7 @@ async function sendEmail(input: { to: string; name: string; subject: string; htm
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: [input.to], subject: input.subject, html: input.html }),
+      signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) throw new Error("Falha ao enviar e-mail pelo Resend.");
     return;
@@ -114,6 +87,7 @@ async function sendEmail(input: { to: string; name: string; subject: string; htm
         subject: input.subject,
         htmlContent: input.html,
       }),
+      signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) throw new Error("Falha ao enviar e-mail pelo Brevo.");
     return;

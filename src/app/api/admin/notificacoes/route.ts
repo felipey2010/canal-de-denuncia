@@ -1,7 +1,10 @@
 import { handleAdminApiError } from "@/lib/api-response";
 import { assertSameOrigin, requireAdmin } from "@/lib/auth";
+import { processPendingNotificationEmails } from "@/lib/notification-email-jobs";
+import { paginationMeta, parsePagination } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
+import { after } from "next/server";
 import { z } from "zod";
 
 const updateNotificationSchema = z
@@ -11,21 +14,29 @@ const updateNotificationSchema = z
   })
   .refine((value) => Boolean(value.id) || value.markAll === true, {
     message: "Informe a notificação que deve ser atualizada.",
+  })
+  .refine((value) => !(value.id && value.markAll), {
+    message: "Escolha uma notificação ou marque todas como lidas.",
   });
 
 export async function GET(request: NextRequest) {
   try {
     const administrator = await requireAdmin(request);
-    const [notifications, unreadCount] = await Promise.all([
+    const { page, pageSize, skip } = parsePagination(request.nextUrl.searchParams, 15, 50);
+    const [notifications, unreadCount, totalItems] = await Promise.all([
       prisma.admin_notifications.findMany({
         where: { admin_id: administrator.id },
         orderBy: { created_at: "desc" },
-        take: 40,
+        skip,
+        take: pageSize,
       }),
       prisma.admin_notifications.count({
         where: { admin_id: administrator.id, read_at: null },
       }),
+      prisma.admin_notifications.count({ where: { admin_id: administrator.id } }),
     ]);
+
+    after(() => processPendingNotificationEmails(10).catch(() => undefined));
 
     return NextResponse.json({
       data: notifications.map((notification) => ({
@@ -41,6 +52,7 @@ export async function GET(request: NextRequest) {
         createdAt: notification.created_at.toISOString(),
       })),
       unreadCount,
+      pagination: paginationMeta(page, pageSize, totalItems),
     });
   } catch (error) {
     return handleAdminApiError(error, "Não foi possível carregar as notificações.");

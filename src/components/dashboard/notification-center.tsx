@@ -4,7 +4,7 @@ import { useAdminNotifications } from "@/hooks/use-admin-notifications";
 import { Popover } from "@base-ui/react/popover";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Bell, CheckCheck, LoaderCircle } from "lucide-react";
+import { Bell, CheckCheck, ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -12,7 +12,8 @@ import { toast } from "sonner";
 export function NotificationCenter() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { data, isLoading, isError, markRead, markAllRead, isUpdating } = useAdminNotifications();
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError, isFetching, markRead, markAllRead, isUpdating } = useAdminNotifications(page);
   const unreadCount = data?.unreadCount ?? 0;
 
   const openNotification = (id: string, href: string | null, isUnread: boolean) => {
@@ -98,6 +99,29 @@ export function NotificationCenter() {
                 );
               })}
             </div>
+            {data && data.pagination.totalPages > 1 && (
+              <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-xs text-slate-500">
+                <button
+                  type="button"
+                  aria-label="Página anterior de notificações"
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  disabled={page <= 1 || isFetching}
+                  className="grid size-9 place-items-center rounded-lg border border-slate-200 disabled:opacity-40"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                Página {data.pagination.page} de {data.pagination.totalPages}
+                <button
+                  type="button"
+                  aria-label="Próxima página de notificações"
+                  onClick={() => setPage((current) => current + 1)}
+                  disabled={page >= data.pagination.totalPages || isFetching}
+                  className="grid size-9 place-items-center rounded-lg border border-slate-200 disabled:opacity-40"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

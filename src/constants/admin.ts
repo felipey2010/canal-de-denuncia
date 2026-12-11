@@ -29,6 +29,9 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   COMPLAINT_CLOSED: "Denúncia encerrada definitivamente",
   COMPLAINT_MESSAGE_ADDED: "Mensagem registrada na denúncia",
   COMPLAINT_NOTIFICATIONS_CREATED: "Notificações da denúncia criadas",
+  COMPLAINT_NOTIFICATION_EMAIL_SENT: "Notificação da denúncia enviada por e-mail",
+  COMPLAINT_NOTIFICATION_EMAIL_RETRY_SCHEDULED: "Nova tentativa de e-mail da denúncia agendada",
+  COMPLAINT_NOTIFICATION_EMAIL_FAILED: "Falha definitiva no e-mail da denúncia",
   OUVIDORIA_STATUS_CHANGED: "Status da Ouvidoria atualizado",
   OUVIDORIA_UPDATED: "Atendimento da Ouvidoria atualizado",
   OUVIDORIA_RESPONSE_EMAIL_SENT: "Resposta da Ouvidoria enviada por e-mail",
@@ -52,6 +55,7 @@ export const AUTH_LIMITS = {
 export const QUERY_KEYS = {
   dashboard: ["dashboard-administrativo"] as const,
   notifications: ["notificacoes-administrativas"] as const,
+  complaints: ["denuncias-administrativas"] as const,
   complaintDetail: (id: string) => ["denuncia", id] as const,
   admins: ["administradores"] as const,
   audit: ["auditoria"] as const,

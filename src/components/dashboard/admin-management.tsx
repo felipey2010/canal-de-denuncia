@@ -5,6 +5,7 @@ import { useAdminManagement } from "@/hooks/use-admin-management";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { KeyRound, Pencil, Search, UserPlus, X } from "lucide-react";
+import { Pagination } from "./pagination";
 
 function getAdminInitials(name: string) {
   return name
@@ -45,6 +46,9 @@ export function AdminManagement({
     isUpdating,
     search,
     setSearch,
+    pagination,
+    setPage,
+    isFetching,
   } = useAdminManagement();
 
   return (
@@ -159,6 +163,7 @@ export function AdminManagement({
           </tbody>
         </table>
       </div>
+      {pagination && <Pagination pagination={pagination} onPageChange={setPage} disabled={isFetching} />}
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-5">

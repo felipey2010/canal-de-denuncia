@@ -3,16 +3,22 @@
 import { COMPLAINT_PRIORITY_LABELS, COMPLAINT_STATUS_COLORS, COMPLAINT_STATUS_LABELS } from "@/constants/complaints";
 import { ROUTES } from "@/constants/routes";
 import type { DashboardComplaint } from "@/types/admin";
+import type { PaginationMeta } from "@/types/pagination";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { ArrowUpRight, Search } from "lucide-react";
 import Link from "next/link";
+import { Pagination } from "./pagination";
 
 type ComplaintsTableProps = {
   title: string;
   complaints: DashboardComplaint[];
   query: string;
   onQueryChange: (value: string) => void;
+  pagination?: PaginationMeta;
+  onPageChange?: (page: number) => void;
+  isFetching?: boolean;
+  filterLocally?: boolean;
 };
 
 function StatusBadge({ value }: { value: string }) {
@@ -25,12 +31,23 @@ function StatusBadge({ value }: { value: string }) {
   );
 }
 
-export function ComplaintsTable({ title, complaints, query, onQueryChange }: ComplaintsTableProps) {
-  const filteredComplaints = complaints.filter((item) =>
-    `${item.protocol} ${item.category} ${COMPLAINT_STATUS_LABELS[item.status] ?? item.status}`
-      .toLowerCase()
-      .includes(query.toLowerCase()),
-  );
+export function ComplaintsTable({
+  title,
+  complaints,
+  query,
+  onQueryChange,
+  pagination,
+  onPageChange,
+  isFetching = false,
+  filterLocally = true,
+}: ComplaintsTableProps) {
+  const filteredComplaints = filterLocally
+    ? complaints.filter((item) =>
+        `${item.protocol} ${item.category} ${COMPLAINT_STATUS_LABELS[item.status] ?? item.status}`
+          .toLowerCase()
+          .includes(query.toLowerCase()),
+      )
+    : complaints;
 
   return (
     <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -111,6 +128,9 @@ export function ComplaintsTable({ title, complaints, query, onQueryChange }: Com
           </tbody>
         </table>
       </div>
+      {pagination && onPageChange && (
+        <Pagination pagination={pagination} onPageChange={onPageChange} disabled={isFetching} />
+      )}
     </section>
   );
 }

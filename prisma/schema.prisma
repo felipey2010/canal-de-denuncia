@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -62,28 +63,54 @@ model admin_users {
   complaint_messages                                              complaint_messages[]
   complaint_status_history                                        complaint_status_history[]
   complaints                                                      complaints[]
+  notification_email_jobs                                         notification_email_jobs[]
   ouvidoria_manifestations                                        ouvidoria_manifestations[]
 
   @@index([status])
 }
 
 model admin_notifications {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  admin_id    String      @db.Uuid
-  type        String      @db.VarChar(80)
-  title       String      @db.VarChar(180)
-  message     String
-  href        String?     @db.VarChar(512)
-  entity_type String?     @db.VarChar(80)
-  entity_id   String?     @db.VarChar(120)
-  read_at     DateTime?   @db.Timestamptz(3)
-  emailed_at  DateTime?   @db.Timestamptz(3)
-  email_error String?
-  created_at  DateTime    @default(now()) @db.Timestamptz(3)
-  admin_users admin_users @relation(fields: [admin_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id                      String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  admin_id                String                   @db.Uuid
+  type                    String                   @db.VarChar(80)
+  title                   String                   @db.VarChar(180)
+  message                 String
+  href                    String?                  @db.VarChar(512)
+  entity_type             String?                  @db.VarChar(80)
+  entity_id               String?                  @db.VarChar(120)
+  read_at                 DateTime?                @db.Timestamptz(3)
+  emailed_at              DateTime?                @db.Timestamptz(3)
+  email_error             String?
+  created_at              DateTime                 @default(now()) @db.Timestamptz(3)
+  admin_users             admin_users              @relation(fields: [admin_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  notification_email_jobs notification_email_jobs?
 
   @@index([admin_id, read_at, created_at(sort: Desc)], map: "admin_notifications_admin_read_created_idx")
+  @@index([admin_id, created_at(sort: Desc)], map: "admin_notifications_admin_created_idx")
   @@index([entity_type, entity_id], map: "admin_notifications_entity_idx")
+  @@index([admin_id, created_at(sort: Desc)], map: "admin_notifications_unread_idx", where: raw("(read_at IS NULL)"))
+}
+
+model notification_email_jobs {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  notification_id     String              @unique @db.Uuid
+  admin_id            String              @db.Uuid
+  payload             Json
+  status              String              @default("pending") @db.VarChar(24)
+  attempts            Int                 @default(0)
+  max_attempts        Int                 @default(5)
+  next_attempt_at     DateTime            @default(now()) @db.Timestamptz(3)
+  locked_at           DateTime?           @db.Timestamptz(3)
+  lock_token          String?             @db.Uuid
+  last_error          String?
+  sent_at             DateTime?           @db.Timestamptz(3)
+  created_at          DateTime            @default(now()) @db.Timestamptz(3)
+  updated_at          DateTime            @default(now()) @db.Timestamptz(3)
+  admin_users         admin_users         @relation(fields: [admin_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  admin_notifications admin_notifications @relation(fields: [notification_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([admin_id, created_at(sort: Desc)], map: "notification_email_jobs_admin_created_idx")
+  @@index([status, next_attempt_at], map: "notification_email_jobs_status_next_idx")
 }
 
 model audit_logs {

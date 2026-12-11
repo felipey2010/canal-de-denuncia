@@ -3,7 +3,8 @@
 import { useAuth } from "@/contexts/auth-context";
 import { useOuvidoriaManagement } from "@/hooks/use-ouvidoria-management";
 import type { OuvidoriaManifestation } from "@/types/ouvidoria";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useState } from "react";
+import { Pagination } from "../pagination";
 import { OuvidoriaDialog } from "./ouvidoria-dialog";
 import { OuvidoriaFilters } from "./ouvidoria-filters";
 import { OuvidoriaSummary } from "./ouvidoria-summary";
@@ -11,37 +12,30 @@ import { OuvidoriaTable } from "./ouvidoria-table";
 
 export function OuvidoriaManagement() {
   const { user } = useAuth();
-  const { manifestations, assignableAdmins, isLoading, isError, error, isUpdating, updateManifestation } =
-    useOuvidoriaManagement();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [page, setPage] = useState(1);
   const deferredSearch = useDeferredValue(search.trim().toLocaleLowerCase("pt-BR"));
+  const {
+    manifestations,
+    assignableAdmins,
+    pagination,
+    totals,
+    isLoading,
+    isError,
+    error,
+    isUpdating,
+    isFetching,
+    updateManifestation,
+  } = useOuvidoriaManagement({
+    page,
+    search: deferredSearch,
+    status: statusFilter,
+    type: typeFilter,
+  });
   const canUpdate = user?.role !== "auditor";
-
-  const totals = useMemo(
-    () => ({
-      total: manifestations.length,
-      received: manifestations.filter((item) => item.status === "received").length,
-      inAnalysis: manifestations.filter((item) => item.status === "in_analysis").length,
-      answered: manifestations.filter((item) => item.status === "answered").length,
-    }),
-    [manifestations],
-  );
-
-  const filteredManifestations = useMemo(
-    () =>
-      manifestations.filter((item) => {
-        const searchable = `${item.protocol} ${item.subject} ${item.name ?? ""}`.toLocaleLowerCase("pt-BR");
-        return (
-          searchable.includes(deferredSearch) &&
-          (statusFilter === "all" || item.status === statusFilter) &&
-          (typeFilter === "all" || item.type === typeFilter)
-        );
-      }),
-    [manifestations, deferredSearch, statusFilter, typeFilter],
-  );
 
   const selected = selectedId ? (manifestations.find((item) => item.id === selectedId) ?? null) : null;
 
@@ -51,7 +45,7 @@ export function OuvidoriaManagement() {
 
   return (
     <div className="space-y-5">
-      <OuvidoriaSummary totals={totals} />
+      <OuvidoriaSummary totals={totals ?? { total: 0, received: 0, inAnalysis: 0, answered: 0 }} />
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <header className="grid gap-4 p-6 xl:grid-cols-[minmax(18rem,1fr)_minmax(0,2fr)] xl:items-center">
@@ -65,9 +59,18 @@ export function OuvidoriaManagement() {
             search={search}
             status={statusFilter}
             type={typeFilter}
-            onSearchChange={setSearch}
-            onStatusChange={setStatusFilter}
-            onTypeChange={setTypeFilter}
+            onSearchChange={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+            onStatusChange={(value) => {
+              setStatusFilter(value);
+              setPage(1);
+            }}
+            onTypeChange={(value) => {
+              setTypeFilter(value);
+              setPage(1);
+            }}
           />
         </header>
 
@@ -81,7 +84,7 @@ export function OuvidoriaManagement() {
         )}
         {!isLoading && !isError && (
           <OuvidoriaTable
-            manifestations={filteredManifestations}
+            manifestations={manifestations}
             canUpdate={canUpdate}
             isUpdating={isUpdating}
             onOpen={openManifestation}
@@ -90,6 +93,7 @@ export function OuvidoriaManagement() {
             }}
           />
         )}
+        {pagination && <Pagination pagination={pagination} onPageChange={setPage} disabled={isFetching} />}
       </section>
 
       {selected && (

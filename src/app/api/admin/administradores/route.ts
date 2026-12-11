@@ -4,6 +4,7 @@ import { writeAuditLog } from "@/lib/audit";
 import { assertSameOrigin, generateTemporaryPassword, getRequestIp, requireAdmin } from "@/lib/auth";
 import { sendCredentialsEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
+import { paginationMeta, parsePagination } from "@/lib/pagination";
 import { admin_role as AdminRole, admin_status as AdminStatus } from "@/generated/prisma/enums";
 import { hash } from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
@@ -19,19 +20,35 @@ const allowedRoles = [AdminRole.super_admin, AdminRole.admin];
 export async function GET(request: NextRequest) {
   try {
     await requireAdmin(request, { roles: allowedRoles });
-    const admins = await prisma.admin_users.findMany({
-      orderBy: { created_at: "desc" },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        status: true,
-        must_change_password: true,
-        last_login_at: true,
-        created_at: true,
-      },
-    });
+    const { page, pageSize, skip } = parsePagination(request.nextUrl.searchParams, 20, 50);
+    const query = request.nextUrl.searchParams.get("q")?.trim() ?? "";
+    const where = query
+      ? {
+          OR: [
+            { name: { contains: query, mode: "insensitive" as const } },
+            { email: { contains: query, mode: "insensitive" as const } },
+          ],
+        }
+      : {};
+    const [admins, totalItems] = await Promise.all([
+      prisma.admin_users.findMany({
+        where,
+        skip,
+        take: pageSize,
+        orderBy: { created_at: "desc" },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          status: true,
+          must_change_password: true,
+          last_login_at: true,
+          created_at: true,
+        },
+      }),
+      prisma.admin_users.count({ where }),
+    ]);
     return NextResponse.json({
       data: admins.map((admin) => ({
         id: admin.id,
@@ -43,6 +60,7 @@ export async function GET(request: NextRequest) {
         lastLoginAt: admin.last_login_at,
         createdAt: admin.created_at,
       })),
+      pagination: paginationMeta(page, pageSize, totalItems),
     });
   } catch (error) {
     return handleAdminApiError(error, "Não foi possível listar os administradores.");
@@ -66,7 +84,10 @@ export async function POST(request: NextRequest) {
     if (exists) return NextResponse.json({ message: "Já existe uma conta com este e-mail." }, { status: 409 });
 
     const temporaryPassword = generateTemporaryPassword();
-    const passwordHash = await hash(temporaryPassword, Number(process.env.AUTH_BCRYPT_ROUNDS || AUTH_LIMITS.defaultBcryptRounds));
+    const passwordHash = await hash(
+      temporaryPassword,
+      Number(process.env.AUTH_BCRYPT_ROUNDS || AUTH_LIMITS.defaultBcryptRounds),
+    );
     const admin = await prisma.admin_users.create({
       data: {
         ...parsed.data,

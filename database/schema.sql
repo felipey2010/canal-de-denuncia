@@ -103,6 +103,23 @@ CREATE TABLE IF NOT EXISTS admin_notifications (
   created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS notification_email_jobs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  notification_id UUID NOT NULL UNIQUE REFERENCES admin_notifications(id) ON DELETE CASCADE,
+  admin_id UUID NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+  payload JSONB NOT NULL,
+  status VARCHAR(24) NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  max_attempts INTEGER NOT NULL DEFAULT 5,
+  next_attempt_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  locked_at TIMESTAMPTZ(3),
+  lock_token UUID,
+  last_error TEXT,
+  sent_at TIMESTAMPTZ(3),
+  created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS complaints (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   protocol VARCHAR(32) NOT NULL UNIQUE,
@@ -179,8 +196,16 @@ CREATE INDEX IF NOT EXISTS admin_invitations_email_idx ON admin_invitations(emai
 CREATE INDEX IF NOT EXISTS admin_invitations_expires_at_idx ON admin_invitations(expires_at);
 CREATE INDEX IF NOT EXISTS admin_notifications_admin_read_created_idx
   ON admin_notifications(admin_id, read_at, created_at DESC);
+CREATE INDEX IF NOT EXISTS admin_notifications_admin_created_idx
+  ON admin_notifications(admin_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS admin_notifications_entity_idx
   ON admin_notifications(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS admin_notifications_unread_idx
+  ON admin_notifications(admin_id, created_at DESC) WHERE read_at IS NULL;
+CREATE INDEX IF NOT EXISTS notification_email_jobs_status_next_idx
+  ON notification_email_jobs(status, next_attempt_at);
+CREATE INDEX IF NOT EXISTS notification_email_jobs_admin_created_idx
+  ON notification_email_jobs(admin_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS complaints_status_created_at_idx ON complaints(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS complaints_priority_idx ON complaints(priority);
 CREATE INDEX IF NOT EXISTS complaints_assigned_admin_id_idx ON complaints(assigned_admin_id);

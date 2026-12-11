@@ -51,6 +51,8 @@ Em bancos criados por uma versão anterior do projeto, o bootstrap adiciona de f
 
 As notificações usam Resend quando `RESEND_API_KEY` está configurada, ou Brevo quando `BREVO_API_KEY` está disponível. O remetente é lido de `SMTP_FROM`.
 
+Os e-mails de novas denúncias são gravados em uma fila persistente no PostgreSQL e possuem até cinco tentativas. Configure `CRON_SECRET` e agende uma chamada periódica para `POST /api/cron/notificacoes` com o cabeçalho `Authorization: Bearer <CRON_SECRET>`. O painel também tenta processar tarefas pendentes quando um administrador consulta as notificações.
+
 ## Banco de dados
 
 O projeto usa PostgreSQL com Prisma ORM. A conexão é lida da variável `DATABASE_URL` já configurada no arquivo `.env`.

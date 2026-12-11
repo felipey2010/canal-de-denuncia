@@ -5,6 +5,7 @@ import { useAuditLogs } from "@/hooks/use-audit-logs";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Eye, FileClock, X } from "lucide-react";
+import { Pagination } from "./pagination";
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -16,7 +17,8 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
 }
 
 export function AuditManagement() {
-  const { logs, isLoading, isError, error, selectedLog, setSelectedLog } = useAuditLogs();
+  const { logs, pagination, setPage, isLoading, isError, isFetching, error, selectedLog, setSelectedLog } =
+    useAuditLogs();
 
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -80,6 +82,7 @@ export function AuditManagement() {
           </table>
         </div>
       )}
+      {pagination && <Pagination pagination={pagination} onPageChange={setPage} disabled={isFetching} />}
 
       {selectedLog && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-5" role="dialog" aria-modal="true">

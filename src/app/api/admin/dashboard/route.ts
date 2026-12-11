@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
       }),
       prisma.complaints.groupBy({ by: ["category"], _count: { _all: true } }),
       prisma.complaints.findMany({
-        take: 100,
+        take: 10,
         orderBy: { created_at: "desc" },
         select: {
           id: true,

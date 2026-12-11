@@ -14,4 +14,6 @@ export type AdminNotification = {
 export type AdminNotificationsResponse = {
   data: AdminNotification[];
   unreadCount: number;
+  pagination: PaginationMeta;
 };
+import type { PaginationMeta } from "./pagination";
