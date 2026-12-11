@@ -10,7 +10,7 @@ export function AdminDashboard() {
 
   if (isLoading) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500 shadow-xs">
         Carregando dados do painel...
       </div>
     );

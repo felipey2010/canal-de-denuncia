@@ -60,7 +60,7 @@ export function DashboardOuvidoriaOverview({ data }: { data: DashboardOuvidoriaD
         </div>
         <Link
           href={ROUTES.adminOuvidoria}
-          className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-[#123c69] shadow-sm hover:bg-slate-50 sm:self-auto"
+          className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-[#123c69] shadow-xs hover:bg-slate-50 sm:self-auto"
         >
           Gerenciar Ouvidoria <ArrowUpRight size={16} />
         </Link>
@@ -68,7 +68,7 @@ export function DashboardOuvidoriaOverview({ data }: { data: DashboardOuvidoriaD
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map(({ icon: Icon, label, value, note, color }) => (
-          <article key={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <article key={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <span className={`grid size-10 place-items-center rounded-xl ${color}`}>
               <Icon size={19} />
             </span>
@@ -80,7 +80,7 @@ export function DashboardOuvidoriaOverview({ data }: { data: DashboardOuvidoriaD
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[.65fr_1.35fr]">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
           <h3 className="font-extrabold text-[#082544]">Por tipo</h3>
           <p className="mt-1 text-xs text-slate-500">Distribuição das manifestações</p>
           <div className="mt-7 space-y-5">
@@ -102,7 +102,7 @@ export function DashboardOuvidoriaOverview({ data }: { data: DashboardOuvidoriaD
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
           <div className="border-b border-slate-200 p-5">
             <h3 className="font-extrabold text-[#082544]">Manifestações recentes</h3>
             <p className="mt-1 text-xs text-slate-500">Últimos registros enviados à Ouvidoria</p>

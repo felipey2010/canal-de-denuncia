@@ -8,17 +8,17 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
         <div>
           <div className="flex items-center gap-3 text-white">
-            <span className="grid size-10 place-items-center rounded-xl bg-black text-white shadow-sm border border-[#123c69]">
+            <span className="grid size-10 place-items-center rounded-xl bg-black text-white shadow-xs border border-[#123c69]">
               <Image src="/assets/logo.png" alt="Logo" width={40} height={40} className="object-contain" />
             </span>
             <div>
               <strong className="block text-sm tracking-wide">VOZ SEGURA</strong>
-              <span className="text-[11px] tracking-widest text-slate-400">CANAL DE DENÚNCIAS</span>
+              <span className="text-[11px] tracking-widest text-slate-400">DENÚNCIAS E OUVIDORIA</span>
             </div>
           </div>
           <p className="mt-5 max-w-md text-sm leading-6 text-slate-400">
-            Um ambiente independente e confidencial para que todas as pessoas possam ser ouvidas com respeito e
-            segurança.
+            Canais independentes e confidenciais para comunicar irregularidades, compartilhar experiências e ser ouvido
+            com respeito e segurança.
           </p>
         </div>
         <div>
@@ -28,7 +28,10 @@ export function SiteFooter() {
               Registrar denúncia
             </Link>
             <Link href="/acompanhar" className="hover:text-white">
-              Acompanhar protocolo
+              Acompanhar denúncia
+            </Link>
+            <Link href="/ouvidoria" className="hover:text-white">
+              Falar com a Ouvidoria
             </Link>
             <Link href="/#duvidas" className="hover:text-white">
               Perguntas frequentes
@@ -40,10 +43,11 @@ export function SiteFooter() {
         </div>
         <div>
           <h2 className="flex items-center gap-2 text-sm font-bold text-white">
-            <LockKeyhole size={16} /> Privacidade garantida
+            <LockKeyhole size={16} /> Privacidade e sigilo
           </h2>
           <p className="mt-4 text-sm leading-6 text-slate-400">
-            Você não precisa informar seu nome. Guarde o protocolo e a senha gerados ao final.
+            Você pode escolher se deseja se identificar. Em denúncias, guarde o protocolo e a senha para acompanhar o
+            caso.
           </p>
         </div>
       </div>

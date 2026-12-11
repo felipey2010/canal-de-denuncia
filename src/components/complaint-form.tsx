@@ -67,7 +67,7 @@ export function ComplaintForm() {
                 </p>
               </div>
 
-              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
                   <span className="grid size-9 place-items-center rounded-xl bg-blue-50 text-[#123c69]">
                     <Info size={18} />
@@ -129,7 +129,7 @@ export function ComplaintForm() {
                 </div>
               </section>
 
-              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
                   <span className="grid size-9 place-items-center rounded-xl bg-blue-50 text-[#123c69]">
                     <MessageSquareText size={18} />
@@ -186,7 +186,7 @@ export function ComplaintForm() {
                 <AttachmentLocalPreviewGrid files={files} onRemove={removeFile} />
               </section>
 
-              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
                 <h2 className="font-extrabold text-[#082544]">Contato opcional</h2>
                 <p className="mt-1 text-sm text-slate-500">
                   Caso queira receber contato direto da equipe, informe um e-mail ou telefone. Isso encerra o anonimato
@@ -215,7 +215,7 @@ export function ComplaintForm() {
 
               <button
                 type="submit"
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#123c69] text-sm font-extrabold text-white shadow-sm hover:bg-[#082544]"
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#123c69] text-sm font-extrabold text-white shadow-xs hover:bg-[#082544]"
               >
                 Revisar denúncia <CheckCircle2 size={19} />
               </button>

@@ -50,7 +50,7 @@ export function ComplaintsTable({
     : complaints;
 
   return (
-    <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center">
         <div>
           <h2 className="font-extrabold text-[#082544]">{title}</h2>

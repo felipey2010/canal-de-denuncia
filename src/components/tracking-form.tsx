@@ -85,7 +85,7 @@ export function TrackingForm() {
             <button
               type="submit"
               disabled={isSubmitting || isPending}
-              className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#123c69] text-sm font-extrabold text-white shadow-sm hover:bg-[#082544] disabled:opacity-60"
+              className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#123c69] text-sm font-extrabold text-white shadow-xs hover:bg-[#082544] disabled:opacity-60"
             >
               <Search size={19} /> {isPending ? "Consultando..." : "Consultar andamento"}
             </button>
@@ -95,7 +95,7 @@ export function TrackingForm() {
           </form>
 
           {result && (
-            <article className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <article className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
               <div className="flex flex-col justify-between gap-4 border-b border-slate-100 bg-emerald-50/60 px-6 py-5 sm:flex-row sm:items-center sm:px-8">
                 <div>
                   <p className="text-xs font-bold tracking-wider text-slate-500">PROTOCOLO CONSULTADO</p>

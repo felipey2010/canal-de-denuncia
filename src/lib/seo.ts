@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 export const siteConfig = {
   name: "Voz Segura",
   version: "v1.0.0",
-  description: "Canal independente, anônimo e seguro para registro e acompanhamento de denúncias.",
+  description:
+    "Plataforma segura para registro e acompanhamento de denúncias e envio de elogios, reclamações, sugestões ou solicitações à Ouvidoria.",
   locale: "pt_BR",
 } as const;
 

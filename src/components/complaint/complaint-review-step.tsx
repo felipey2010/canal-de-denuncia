@@ -24,7 +24,7 @@ export function ComplaintReviewStep({ data, files, isSubmitting, onBack, onConfi
 
   return (
     <div>
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
         <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
           <ShieldCheck className="text-[#187b65]" />
           <div>

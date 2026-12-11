@@ -21,7 +21,7 @@ export function AuditManagement() {
     useAuditLogs();
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
       <div className="p-6">
         <h2 className="text-xl font-extrabold text-[#082544]">Registro de auditoria</h2>
         <p className="mt-1 text-sm text-slate-500">Histórico de atividades administrativas e eventos de segurança.</p>

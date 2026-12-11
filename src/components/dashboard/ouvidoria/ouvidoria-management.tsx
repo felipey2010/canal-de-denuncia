@@ -47,7 +47,7 @@ export function OuvidoriaManagement() {
     <div className="space-y-5">
       <OuvidoriaSummary totals={totals ?? { total: 0, received: 0, inAnalysis: 0, answered: 0 }} />
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
         <header className="grid gap-4 p-6 xl:grid-cols-[minmax(18rem,1fr)_minmax(0,2fr)] xl:items-center">
           <div className="min-w-0">
             <h1 className="text-xl font-extrabold text-[#082544]">Manifestações da Ouvidoria</h1>

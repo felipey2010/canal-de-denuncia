@@ -52,7 +52,7 @@ export function AdminManagement({
   } = useAdminManagement();
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-xl font-extrabold text-[#082544]">Administradores</h2>

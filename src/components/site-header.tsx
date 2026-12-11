@@ -8,7 +8,7 @@ import { useState } from "react";
 
 const links = [
   { href: "/", label: "Início" },
-  { href: "/acompanhar", label: "Acompanhar" },
+  { href: "/acompanhar", label: "Acompanhar denúncia" },
   { href: "/ouvidoria", label: "Ouvidoria" },
   { href: "/#duvidas", label: "Dúvidas" },
 ];
@@ -21,13 +21,13 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex h-19 max-w-7xl items-center justify-between px-5 lg:px-8">
         <Link href="/" className="flex items-center gap-3" aria-label="Voz Segura - página inicial">
-          <span className="grid size-10 place-items-center rounded-xl bg-black text-white shadow-sm  border border-[#123c69]">
+          <span className="grid size-10 place-items-center rounded-xl bg-black text-white shadow-xs border border-[#123c69]">
             <Image src="/assets/logo.png" alt="Logo" width={40} height={40} className="object-contain" />
           </span>
           <span className="leading-none">
             <strong className="block text-[15px] font-extrabold tracking-tight text-[#082544]">VOZ SEGURA</strong>
             <span className="mt-1 block text-[10px] font-bold tracking-[0.13em] text-slate-500">
-              CANAL DE DENÚNCIAS
+              DENÚNCIAS E OUVIDORIA
             </span>
           </span>
         </Link>

@@ -1,15 +1,7 @@
 "use client";
 
 import type { ComplaintCredentials } from "@/types/complaint";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ClipboardCopy,
-  Download,
-  LockKeyhole,
-  Printer,
-  ShieldCheck,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardCopy, Download, LockKeyhole, Printer, ShieldCheck } from "lucide-react";
 
 type ComplaintReceiptStepProps = {
   credentials: ComplaintCredentials;
@@ -38,7 +30,10 @@ export function ComplaintReceiptStep({
       <h2 className="mt-5 text-3xl font-extrabold text-[#082544]">Denúncia registrada</h2>
       <p className="mt-2 text-slate-600">Guarde o protocolo e a senha. Eles não poderão ser recuperados.</p>
 
-      <article id="receipt" className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-sm sm:p-9">
+      <article
+        id="receipt"
+        className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-xs sm:p-9"
+      >
         <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <span className="grid size-11 place-items-center rounded-xl bg-[#123c69] text-white">

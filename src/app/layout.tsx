@@ -78,7 +78,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: `${siteConfig.name} — canal seguro`,
+        alt: `${siteConfig.name} — denúncias e Ouvidoria`,
       },
     ],
   },

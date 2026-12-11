@@ -51,7 +51,7 @@ export function OuvidoriaForm() {
 
       <section className="px-5 py-12 sm:py-16">
         <div className="mx-auto grid max-w-6xl gap-7 lg:grid-cols-[1fr_300px]">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-9">
             {result ? (
               <div className="py-8 text-center">
                 <span className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-100 text-emerald-700">
@@ -249,7 +249,7 @@ export function OuvidoriaForm() {
                 text: "Você pode optar pelo envio anônimo sem armazenar dados pessoais.",
               },
             ].map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                 <span className="grid size-10 place-items-center rounded-xl bg-blue-50 text-[#123c69]">
                   <Icon size={19} />
                 </span>

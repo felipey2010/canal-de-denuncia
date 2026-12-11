@@ -152,7 +152,7 @@ export function ComplaintDetailView({ id }: { id: string }) {
       )}
 
       {canManage && !isClosed && (
-        <section className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-blue-100 bg-white p-6 shadow-xs">
           <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
             <span className="grid size-10 place-items-center rounded-xl bg-blue-50 text-[#123c69]">
               <Save size={18} />
@@ -250,7 +250,7 @@ export function ComplaintDetailView({ id }: { id: string }) {
 
       <div className="grid gap-6 xl:grid-cols-[1.35fr_.65fr]">
         <div className="space-y-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex items-center gap-3">
               <FileText className="text-[#123c69]" size={20} />
               <h2 className="font-extrabold text-[#082544]">Detalhes do relato</h2>
@@ -275,7 +275,7 @@ export function ComplaintDetailView({ id }: { id: string }) {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex items-center gap-3">
               <History className="text-[#123c69]" size={20} />
               <h2 className="font-extrabold text-[#082544]">Histórico</h2>
@@ -309,7 +309,7 @@ export function ComplaintDetailView({ id }: { id: string }) {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex items-center gap-3">
               <MessageSquareText className="text-[#123c69]" size={20} />
               <h2 className="font-extrabold text-[#082544]">Mensagens e anotações</h2>
@@ -367,7 +367,7 @@ export function ComplaintDetailView({ id }: { id: string }) {
         </div>
 
         <aside className="space-y-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex items-center gap-3">
               <UserRound className="text-[#123c69]" size={19} />
               <h2 className="font-extrabold text-[#082544]">Atendimento</h2>
@@ -380,7 +380,7 @@ export function ComplaintDetailView({ id }: { id: string }) {
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex items-center gap-3">
               <Paperclip className="text-[#123c69]" size={19} />
               <h2 className="font-extrabold text-[#082544]">Anexos</h2>
@@ -418,7 +418,7 @@ export function ComplaintDetailView({ id }: { id: string }) {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex items-center gap-3">
               <CalendarDays className="text-[#123c69]" size={19} />
               <h2 className="font-extrabold text-[#082544]">Referências</h2>

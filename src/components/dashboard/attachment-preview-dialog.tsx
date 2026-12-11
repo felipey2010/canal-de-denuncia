@@ -91,7 +91,7 @@ function AttachmentContent({ attachment, url }: { attachment: ComplaintAttachmen
   }
   if (attachment.mimeType.startsWith("audio/")) {
     return (
-      <div className="mx-auto flex min-h-72 max-w-2xl items-center rounded-2xl bg-white p-6 shadow-sm">
+      <div className="mx-auto flex min-h-72 max-w-2xl items-center rounded-2xl bg-white p-6 shadow-xs">
         <audio src={url} controls className="w-full" aria-label={attachment.fileName} />
       </div>
     );
